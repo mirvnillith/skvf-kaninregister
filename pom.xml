@@ -75,6 +75,7 @@
 			                <apiPackage>se.skvf.kaninregister.api</apiPackage>
 			                <modelPackage>se.skvf.kaninregister.api</modelPackage>
 			                <generateSupportingFiles>false</generateSupportingFiles>
+							<openApiNullable>false</openApiNullable>
 			                <configOptions>
 			                   <sourceFolder>java</sourceFolder>
 			                   <interfaceOnly>true</interfaceOnly>
