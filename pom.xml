@@ -94,6 +94,7 @@
 			                <apiPackage>net.vismaaddo.api</apiPackage>
 			                <modelPackage>net.vismaaddo.api</modelPackage>
 			                <generateSupportingFiles>false</generateSupportingFiles>
+							<openApiNullable>false</openApiNullable>
 			                <configOptions>
 			                   <sourceFolder>java</sourceFolder>
 			                   <interfaceOnly>true</interfaceOnly>
