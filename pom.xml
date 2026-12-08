@@ -62,7 +62,7 @@
 			<plugin>
 			    <groupId>org.openapitools</groupId>
 			    <artifactId>openapi-generator-maven-plugin</artifactId>
-			    <version>7.22.0</version>
+			    <version>5.1.0</version>
 			    <executions>
 			        <execution>
 			        	<id>api</id>
@@ -75,7 +75,6 @@
 			                <apiPackage>se.skvf.kaninregister.api</apiPackage>
 			                <modelPackage>se.skvf.kaninregister.api</modelPackage>
 			                <generateSupportingFiles>false</generateSupportingFiles>
-							<openApiNullable>false</openApiNullable>
 			                <configOptions>
 			                   <sourceFolder>java</sourceFolder>
 			                   <interfaceOnly>true</interfaceOnly>
@@ -95,7 +94,6 @@
 			                <apiPackage>net.vismaaddo.api</apiPackage>
 			                <modelPackage>net.vismaaddo.api</modelPackage>
 			                <generateSupportingFiles>false</generateSupportingFiles>
-							<openApiNullable>false</openApiNullable>
 			                <configOptions>
 			                   <sourceFolder>java</sourceFolder>
 			                   <interfaceOnly>true</interfaceOnly>
