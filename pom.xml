@@ -62,7 +62,7 @@
 			<plugin>
 			    <groupId>org.openapitools</groupId>
 			    <artifactId>openapi-generator-maven-plugin</artifactId>
-			    <version>5.1.0</version>
+			    <version>7.22.0</version>
 			    <executions>
 			        <execution>
 			        	<id>api</id>
@@ -80,6 +80,7 @@
 			                   <interfaceOnly>true</interfaceOnly>
 			                   <hideGenerationTimestamp>true</hideGenerationTimestamp>
 			                   <useTags>true</useTags>
+			                   <openApiNullable>false</openApiNullable>
 			                </configOptions>
 			            </configuration>
 			        </execution>
@@ -89,16 +90,17 @@
 			                <goal>generate</goal>
 			            </goals>
 			            <configuration>
-			                <inputSpec>${project.basedir}/src/main/resources/addo.yaml</inputSpec>
+			                <inputSpec>${project.basedir}/src/main/resources/addo-v1.json</inputSpec>
 			                <generatorName>jaxrs-spec</generatorName>
-			                <apiPackage>net.vismaaddo.api</apiPackage>
-			                <modelPackage>net.vismaaddo.api</modelPackage>
+			                <apiPackage>net.addosign.api.v1</apiPackage>
+			                <modelPackage>net.addosign.api.v1</modelPackage>
 			                <generateSupportingFiles>false</generateSupportingFiles>
 			                <configOptions>
 			                   <sourceFolder>java</sourceFolder>
 			                   <interfaceOnly>true</interfaceOnly>
 			                   <hideGenerationTimestamp>true</hideGenerationTimestamp>
 			                   <useTags>true</useTags>
+			                   <openApiNullable>false</openApiNullable>
 			                </configOptions>
 			            </configuration>
 			        </execution>
@@ -147,6 +149,21 @@
         		<artifactId>maven-antrun-plugin</artifactId>
        			<version>3.2.0</version>
         		<executions>
+        		<execution>
+        			<id>remove nullable</id>
+        			<phase>process-sources</phase>
+        			<goals>
+              		<goal>run</goal>
+            		</goals>
+            		<configuration>
+        			<target>
+        				<replace dir="target/generated-sources/openapi/java" value="">
+  							<include name="**/*.java"/>
+							<replacetoken>import org.openapitools.jackson.nullable.JsonNullable;</replacetoken>
+						</replace>
+        			</target>
+        			</configuration>
+        		</execution>
         		<execution>
         			<id>clean built</id>
         			<phase>initialize</phase>
@@ -327,6 +344,11 @@
     		<groupId>javax.jws</groupId>
     		<artifactId>javax.jws-api</artifactId>
     		<version>1.1</version>
+		</dependency>
+		<dependency>
+    		<groupId>org.apache.pdfbox</groupId>
+    		<artifactId>pdfbox</artifactId>
+    		<version>3.0.8</version>
 		</dependency>
 	</dependencies>
 

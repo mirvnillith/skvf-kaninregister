@@ -14,14 +14,13 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.mockito.ArgumentCaptor;
-import org.mockito.Captor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 
-import net.vismaaddo.api.InitiateSigningRequestDTO;
-import net.vismaaddo.api.LoginRequestDTO;
-import net.vismaaddo.api.VismaAddoApi;
+import net.addosign.api.v1.RecipientsApi;
+import net.addosign.api.v1.SigningFilesApi;
+import net.addosign.api.v1.SigningsApi;
+import net.addosign.api.v1.UploadsApi;
 import se.skvf.kaninregister.BunnyTest;
 
 public class AddoSigningServiceOfflineTest extends BunnyTest {
@@ -34,14 +33,14 @@ public class AddoSigningServiceOfflineTest extends BunnyTest {
 	private AddoSigningService service;
 
 	@Mock
-	private VismaAddoApi addo;
+	private UploadsApi uploadApi;
+	@Mock
+	private SigningsApi signingApi;
+	@Mock
+	private RecipientsApi recipientApi;
+	@Mock
+	private SigningFilesApi filesApi;
 
-	@Captor
-	private ArgumentCaptor<LoginRequestDTO> loginRequest;
-	
-	@Captor
-	private ArgumentCaptor<InitiateSigningRequestDTO> signingRequest;
-	
 	@BeforeEach
 	public void setup() {
 		service.setApprovalUrl("pdf");
@@ -51,11 +50,11 @@ public class AddoSigningServiceOfflineTest extends BunnyTest {
 	public void startSigning() throws Exception {
 		
 		Signing signing = service.startSigning();
-		assertThat(signing.getToken())
+		assertThat(signing.getId())
 			.isNotNull();
 		assertThat(signing.getTransactionUrl())
 			.startsWith(OFFLINE_URL)
-			.endsWith(signing.getToken());
+			.endsWith(String.valueOf(signing.getId()));
 	}
 	
 	@Test
@@ -64,8 +63,8 @@ public class AddoSigningServiceOfflineTest extends BunnyTest {
 		service.setApprovalUrl("");
 		
 		Signing signing = service.startSigning();
-		assertThat(signing.getToken())
-			.isNull();
+		assertThat(signing.getId())
+			.isEqualTo(-1);
 		assertThat(signing.getTransactionUrl())
 			.isNull();
 	}
@@ -74,13 +73,13 @@ public class AddoSigningServiceOfflineTest extends BunnyTest {
 	@MethodSource("signingStatusScenarios")
 	public void checkSigning(Boolean state, Optional<Boolean> expectedStatus) throws Exception {
 		
-		String token = service.startSigning().getToken();
+		int id = service.startSigning().getId();
 		
 		if (state != null) {
-			service.setSigningState(token, null, state);
+			service.setSigningState(id, null, state);
 		}
 		
-		assertThat(service.checkSigning(token)).isEqualTo(expectedStatus);
+		assertThat(service.checkSigning(id)).isEqualTo(expectedStatus);
 	}
 	
 	public static Stream<Arguments> signingStatusScenarios() {
@@ -94,15 +93,15 @@ public class AddoSigningServiceOfflineTest extends BunnyTest {
 	@Test
 	public void getSignature() throws Exception {
 		
-		String token = service.startSigning().getToken();
+		int id = service.startSigning().getId();
 		String subject = randomUUID().toString();
 		
-		service.setSigningState(token, subject, true);
+		service.setSigningState(id, subject, true);
 		
-		assertThat(service.getSignature(token))
+		assertThat(service.getSignature(id))
 			.extracting("subject", "signature")
-			.containsExactly(subject, token);
+			.containsExactly(subject, String.valueOf(id));
 		
-		assertThat(service.getSignature(token)).isNull();
+		assertThat(service.getSignature(id)).isNull();
 	}
 }

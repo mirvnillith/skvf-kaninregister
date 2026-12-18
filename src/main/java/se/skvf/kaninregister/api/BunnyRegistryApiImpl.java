@@ -54,14 +54,11 @@ import java.util.stream.Stream;
 import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import javax.validation.constraints.NotNull;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.Response.Status;
-import javax.ws.rs.core.Response.StatusType;
 import javax.ws.rs.ext.Provider;
 
-import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -1023,10 +1020,10 @@ public class BunnyRegistryApiImpl implements BunnyRegistryApi {
 	}
 
 	private boolean ongoingSigning(String session, Owner owner, boolean redirected, Signing signing) throws IOException {
-		Optional<Boolean> signed = signingService.checkSigning(signing.getToken());
+		Optional<Boolean> signed = signingService.checkSigning(signing.getId());
 		if (signed.isPresent()) {
 			if (signed.get()) {
-				Signature signature = signingService.getSignature(signing.getToken());
+				Signature signature = signingService.getSignature(signing.getId());
 				clearSigning(session, signing);
 				registry.update(owner.setSignature(signature.getUrl() + " (" + signature.getSubject() + "@" + timestamp() + ") "+signature.getSignature()));							
 			} else {
@@ -1056,7 +1053,7 @@ public class BunnyRegistryApiImpl implements BunnyRegistryApi {
 
 	private void clearSigning(String session, Signing signing) {
 		Optional.ofNullable(signing)
-			.map(Signing::getToken)
+			.map(Signing::getId)
 			.ifPresent(signingService::clearSigning);
 		sessions.setAttribute(session, SESSION_SIGNING, null);
 	}
@@ -1155,7 +1152,7 @@ public class BunnyRegistryApiImpl implements BunnyRegistryApi {
 	@Override
 	public void signOffline(String token, OfflineSignatureDTO dto) {
 		process(() -> {
-			signingService.setSigningState(token, dto.getSubject(), dto.getSuccess());
+			signingService.setSigningState(Integer.parseInt(token), dto.getSubject(), dto.getSuccess());
 			return Void.class;
 			});
 	}

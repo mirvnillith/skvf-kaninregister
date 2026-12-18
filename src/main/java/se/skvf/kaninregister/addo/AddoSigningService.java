@@ -2,31 +2,28 @@ package se.skvf.kaninregister.addo;
 
 import static com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL;
 import static com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES;
-import static com.google.common.base.Charsets.UTF_8;
-import static java.lang.System.currentTimeMillis;
-import static java.net.URLDecoder.decode;
 import static java.util.Arrays.asList;
-import static java.util.Collections.singletonList;
 import static java.util.Optional.ofNullable;
-import static java.util.UUID.randomUUID;
 import static javax.ws.rs.core.Response.Status.PAYMENT_REQUIRED;
-import static net.vismaaddo.api.DocumentDTO.MimeTypeEnum.PDF;
+import static net.addosign.api.v1.RequestSigningMethodEnum.NUMBER_5;
 import static org.apache.commons.codec.binary.Base64.encodeBase64String;
 import static org.apache.commons.codec.digest.DigestUtils.digest;
 import static org.apache.commons.codec.digest.DigestUtils.getSha512Digest;
 import static org.apache.commons.io.IOUtils.copy;
 import static org.apache.commons.lang3.StringUtils.isAnyEmpty;
-import static org.apache.commons.lang3.StringUtils.isBlank;
 import static org.apache.commons.lang3.StringUtils.isEmpty;
-import static se.skvf.kaninregister.addo.DistributionMethod.NONE;
-import static se.skvf.kaninregister.addo.SigningMethod.SWEDISH_BANKID;
 
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.net.URL;
+import java.util.Base64.Encoder;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Supplier;
 
 import javax.annotation.PostConstruct;
 import javax.ws.rs.BadRequestException;
@@ -36,29 +33,35 @@ import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.apache.cxf.ext.logging.LoggingInInterceptor;
 import org.apache.cxf.ext.logging.LoggingOutInterceptor;
+import org.apache.cxf.helpers.IOUtils;
 import org.apache.cxf.jaxrs.client.ClientConfiguration;
 import org.apache.cxf.jaxrs.client.JAXRSClientFactory;
 import org.apache.cxf.jaxrs.client.WebClient;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.fdf.FDFDocument;
+import org.apache.pdfbox.pdmodel.interactive.digitalsignature.PDSignature;
 import org.glassfish.jersey.jackson.internal.jackson.jaxrs.json.JacksonJaxbJsonProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import net.vismaaddo.api.DocumentDTO;
-import net.vismaaddo.api.InitiateSigningRequestDTO;
-import net.vismaaddo.api.LoginRequestDTO;
-import net.vismaaddo.api.RecipientDTO;
-import net.vismaaddo.api.SenderDTO;
-import net.vismaaddo.api.SigningDTO;
-import net.vismaaddo.api.SigningDataDTO;
-import net.vismaaddo.api.SigningDocumentDTO;
-import net.vismaaddo.api.SigningRecipientDTO;
-import net.vismaaddo.api.SigningRequestDTO;
-import net.vismaaddo.api.SigningStatusDTO;
-import net.vismaaddo.api.SigningTemplateDTO;
-import net.vismaaddo.api.TemplateOverrideDTO;
-import net.vismaaddo.api.VismaAddoApi;
+import net.addosign.api.v1.CreateFileGroupRequest;
+import net.addosign.api.v1.CreateFileRequest;
+import net.addosign.api.v1.CreateRecipientGroupRequest;
+import net.addosign.api.v1.CreateRecipientRequest;
+import net.addosign.api.v1.CreateSenderDetailsRequest;
+import net.addosign.api.v1.CreateSigningRequest;
+import net.addosign.api.v1.CreateSigningResponse;
+import net.addosign.api.v1.CreateStageFileGroupRequest;
+import net.addosign.api.v1.CreateStageRequest;
+import net.addosign.api.v1.RecipientDetailsResponse;
+import net.addosign.api.v1.RecipientStateEnum;
+import net.addosign.api.v1.RecipientsApi;
+import net.addosign.api.v1.SigningFilesApi;
+import net.addosign.api.v1.SigningsApi;
+import net.addosign.api.v1.UploadFileResponse;
+import net.addosign.api.v1.UploadsApi;
 
 @Component
 public class AddoSigningService {
@@ -70,14 +73,19 @@ public class AddoSigningService {
 	private static final Log LOG = LogFactory.getLog(AddoSigningService.class);
 	private static final String NOT_ENOUGH_CREDITS = "\"FaultCode\":304";
 	
-	private VismaAddoApi addo;
+	private UploadsApi uploadApi;
+	private SigningsApi signingApi;
+	private RecipientsApi recipientApi;
+	private SigningFilesApi filesApi;
 	
 	@Value("${skvf.addo.url:}")
 	private String url;
-	@Value("${skvf.addo.email:}")
-	private String email;
-	@Value("${skvf.addo.password:}")
-	private String password;
+	@Value("${skvf.addo.group:}")
+	private int group;
+	@Value("${skvf.addo.token:}")
+	private String token;
+	@Value("${skvf.addo.template:}")
+	private int templateId;
 	@Value("${skvf.approval.url:}")
 	private String approvalUrl;
 	private URL testUrl;
@@ -86,20 +94,18 @@ public class AddoSigningService {
 	@Value("${skvf.dev.log:false}")
 	private boolean log;
 	
-	private String templateId;
-	
-	private Map<String, OfflineSigning> offlineSignings = new HashMap<>();
+	private Map<Integer, OfflineSigning> offlineSignings = new HashMap<>();
 	
 	void setUrl(String url) {
 		this.url = url;
 	}
 	
-	void setEmail(String email) {
-		this.email = email;
+	void setGroup(int group) {
+		this.group = group;
 	}
 	
-	void setPassword(String password) {
-		this.password = password;
+	void setToken(String token) {
+		this.token = token;
 	}
 	
 	void setApprovalUrl(String approvalUrl) {
@@ -111,7 +117,7 @@ public class AddoSigningService {
 	}
 	
 	private boolean isOffline() {
-		return isAnyEmpty(url, email, password);
+		return isAnyEmpty(url, token);
 	}
 	
 	@PostConstruct
@@ -123,22 +129,33 @@ public class AddoSigningService {
 		JacksonJaxbJsonProvider jsonProvider = new JacksonJaxbJsonProvider();
 		jsonProvider.setMapper(mapper);
 		
-		addo = JAXRSClientFactory.create(url, VismaAddoApi.class, asList(jsonProvider));
-		
-		if (log) {
-			ClientConfiguration config = WebClient.getConfig(addo);
-			config.getInInterceptors().add(new LoggingInInterceptor());
-			LoggingOutInterceptor loggingOutInterceptor = new LoggingOutInterceptor();
-			config.getOutInterceptors().add(loggingOutInterceptor);
-		}
+		uploadApi = createClient(UploadsApi.class, jsonProvider);
+		signingApi = createClient(SigningsApi.class, jsonProvider);
+		recipientApi = createClient(RecipientsApi.class, jsonProvider);
+		filesApi = createClient(SigningFilesApi.class, jsonProvider);
 		
 		if (test) {
 			new AddoRuntimeTest().test(this);
 		}
 	}
+
+	private <T> T createClient(Class<T> api, JacksonJaxbJsonProvider jsonProvider) {
+		T client = JAXRSClientFactory.create(url, api, asList(jsonProvider));
+		WebClient.client(client).header("Authorization", "Bearer " + token);
+		if (log) {
+			addLogging(client);
+		}
+		return client;
+	}
+
+	private static void addLogging(Object api) {
+		ClientConfiguration config = WebClient.getConfig(api);
+		config.getInInterceptors().add(new LoggingInInterceptor());
+		config.getOutInterceptors().add(new LoggingOutInterceptor());
+	}
 	
-	public synchronized void clearSigning(String token) {
-		offlineSignings.remove(token);
+	public synchronized void clearSigning(int id) {
+		offlineSignings.remove(id);
 	}
 	
 	public synchronized Signing startSigning() throws IOException {
@@ -149,215 +166,155 @@ public class AddoSigningService {
 		
 		if (isOffline()) {
 			OfflineSigning signing = new OfflineSigning(approvalUrl);
-			offlineSignings.put(signing.getToken(), signing);
+			offlineSignings.put(signing.getId(), signing);
 			return signing;
 		}
 		
-		return inSession(session -> {
-
-			if (templateId == null) {
-				templateId = addo.getSigningTemplates(session).getSigningTemplateItems().stream()
-						.filter(st -> st.getSigningMethod() == SWEDISH_BANKID)
-						.map(SigningTemplateDTO::getId)
-						.findAny()
-						.orElseThrow(() -> new IOException("Unable to find a SWEDISH_BANKID template"));
-			}
-			
-			SigningDataDTO signingData = new SigningDataDTO();
-			signingData.setSender(createSender());
-			signingData.setRecipients(singletonList(createRecipient()));
-			signingData.setDocuments(singletonList(createDocument(testUrl == null ? new URL(approvalUrl) : testUrl)));
-			signingData.setAllowInboundEnclosures(false);
-			signingData.setAllowRecipientComment(false);
-			signingData.setSenderComment(SIGNING_COMMENT);
-			
-			SigningRequestDTO signingRequest = new SigningRequestDTO();
-			signingRequest.setName(SIGNING_NAME);
-			signingRequest.setSigningTemplateId(templateId);
-			signingRequest.setSigningData(signingData);
-			signingRequest.setStartDate("/Date(" + currentTimeMillis() + ")/");
-			InitiateSigningRequestDTO request = new InitiateSigningRequestDTO();
-			request.setToken(session);
-			request.setRequest(signingRequest);
-			
-			TemplateOverrideDTO template = new TemplateOverrideDTO();
-			template.setDuration(ONE_DAY);
-			template.setNotificationInterval(NONE);
-			template.setLastReminder(NONE);
-			request.setTemplateOverride(template);
-			
-			LOG.info("initiateSigning(" + session + ")");
-			String token;
-			try {
-				token = addo.initiateSigning(request).getSigningToken();
-			} catch (BadRequestException badRequest) {
-				String payload = badRequest.getResponse().readEntity(String.class);
-				if (payload.contains(NOT_ENOUGH_CREDITS)) {
-					throw new WebApplicationException(PAYMENT_REQUIRED);
-				}
-				throw badRequest;
-			}
-			LOG.info("initiateSigning(" + session + "): " + token);
-			
-			SigningStatusDTO status = getSigningStatus(session, token);
-			
-			return new Signing(url, token, status.getRecipients().get(0).getTransactions().get(0).getTransactionToken());
-		});
-	}
-
-	private SigningStatusDTO getSigningStatus(String session, String token) {
-		LOG.info("getSigningStatus(" + session + "," + token + ")");
-		SigningStatusDTO status = addo.getSigningStatus(session, token);
-		LOG.info("getSigningStatus(" + session + "," + token + "): " + status.getState());
-		return status;
-	}
-	
-	private static interface SessionCall<T> {
-		T call(String session) throws IOException;
-	}
-	
-	private <T> T inSession(SessionCall<T> call) throws IOException {
-		String session = login();
+		CreateSigningRequest signingRequest = new CreateSigningRequest();
+		signingRequest.setName(SIGNING_NAME);
+		signingRequest.setNotificationIntervalDays(100);
+		signingRequest.setLastReminderDays(0);
+		signingRequest.setSenderDetails(createSender());
+		CreateRecipientRequest recipient = createRecipient();
+		signingRequest.addRecipientsItem(recipient);
+		signingRequest.addRecipientGroupsItem(new CreateRecipientGroupRequest(recipient.getName()));
+		signingRequest.addFilesItem(createFile(testUrl == null ? new URL(approvalUrl) : testUrl));
+		signingRequest.addFileGroupsItem(new CreateFileGroupRequest(SIGNING_NAME));
+		signingRequest.addStagesItem(new CreateStageRequest()
+				.senderComment(SIGNING_COMMENT)
+				.addFileGroupsItem(new CreateStageFileGroupRequest().fileGroupId(0).addRecipientGroupIdsItem(0)));
+		
+		LOG.info("createSigning()");
+		Integer id;
 		try {
-			try {
-				return call.call(session);
-			} catch (WebApplicationException e) {
-				LOG.error("Addo error", e);
-				throw e;
-			} catch (IOException e) {
-				LOG.error("Unexpected error", e);
-				throw e;
-			} catch (Exception e) {
-				LOG.error("Unexpected error", e);
-				throw new IOException("Addo error", e);
+			CreateSigningResponse signing = apiCall(() -> signingApi.createSigning(group, signingRequest));
+			id = signing.getId();
+			LOG.info("createSigning(" + id + "): " + signing.getToken());
+		} catch (BadRequestException badRequest) {
+			String payload = badRequest.getResponse().readEntity(String.class);
+			if (payload.contains(NOT_ENOUGH_CREDITS)) {
+				throw new WebApplicationException(PAYMENT_REQUIRED);
 			}
-		} finally {
-			logout(session);
+			throw badRequest;
 		}
+			
+		RecipientDetailsResponse details = getSigningDetails(id);
+			
+		return new Signing(details.getUrl(), id);
 	}
+
+	private CreateFileRequest createFile(URL pdf) throws IOException {
+		
+		ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+		copy(pdf.openStream(), bytes);
+		UploadFileResponse upload = apiCall(() -> uploadApi.uploadFile(new ByteArrayInputStream(bytes.toByteArray())));
+		return new CreateFileRequest(upload.getStorageId());
+	}
+
+	private RecipientDetailsResponse getSigningDetails(int id) throws IOException {
+		LOG.info("getSigningDetails(" + id + ")");
+		RecipientDetailsResponse details = apiCall(() -> recipientApi.getRecipient(id, 0));
+		LOG.info("getSigningDetails(" + id + "): " + details.getState());
+		return details;
+	}
+	
+	private static final Set<String> SUCCESSFUL_SIGNING = Set.of(
+			RecipientStateEnum.NUMBER_6.name() // Completed 
+		);
+	private static final Set<String> FAILED_SIGNING = Set.of(
+			RecipientStateEnum.NUMBER_MINUS_1.name(), // Failed 
+			RecipientStateEnum.NUMBER_10.name(), // Rejected 
+			RecipientStateEnum.NUMBER_8.name(), // Cancelled 
+			RecipientStateEnum.NUMBER_7.name() // Expired 
+			);
 	
 	/**
 	 * Checks signing status.
-	 * @param token
+	 * @param id
 	 * @return true if signing successful, false if signing failed and empty if signing ongoing
 	 */
-	public synchronized Optional<Boolean> checkSigning(String token) throws IOException {
+	public synchronized Optional<Boolean> checkSigning(int id) throws IOException {
 		
 		if (isOffline()) {
-			return ofNullable(offlineSignings.get(token)).map(OfflineSigning::getState);
+			return ofNullable(offlineSignings.get(id)).map(OfflineSigning::getState);
 		}
 		
-		return inSession(session -> {
-			
-				SigningStatusDTO status = getSigningStatus(session, token);
-				switch (status.getState()) {
-				case SigningState.COMPLETED:
-					return Optional.of(true);
-				case SigningState.FAILED:
-				case SigningState.REJECTED:
-				case SigningState.STOPPED:
-				case SigningState.EXPIRED:
-					return Optional.of(false);
-				default:
-					return Optional.empty();
-				}
-		});
+		String state = getSigningDetails( id).getState().name();
+		if (SUCCESSFUL_SIGNING.contains(state)) {
+			return Optional.of(true);
+		} else if (FAILED_SIGNING.contains(state)) {
+			return Optional.of(false);
+		} else {
+			return Optional.empty();
+		}
 	}
 
-	public synchronized void setSigningState(String token, String subject, boolean success) {
-		ofNullable(offlineSignings.get(token))
+	public synchronized void setSigningState(int id, String subject, boolean success) {
+		ofNullable(offlineSignings.get(id))
 			.ifPresent(os -> os.setState(subject, success));
 	}
 	
-	public synchronized Signature getSignature(String token) throws IOException {
+	public synchronized Signature getSignature(int id) throws IOException {
 		
 		if (isOffline()) {
-			OfflineSigning signing = offlineSignings.get(token);
+			OfflineSigning signing = offlineSignings.get(id);
 			if (signing == null) {
 				return null;
 			}
-			offlineSignings.remove(token);
+			offlineSignings.remove(id);
 			return signing.getSignature();
 		}
 		
-		return inSession(session -> {
-			
-			LOG.info("getSigning(" + session + "," + token + ")");
-			SigningDTO signing = addo.getSigning(session, token);
-			LOG.info("getSigning(" + session + "," + token + "): " + signing.getName());
-			
-			SigningRecipientDTO signature = signing.getRecipients().get(0);
-			SigningDocumentDTO document = signing.getDocuments().get(0);
-			return new Signature(approvalUrl, signature.getSignatureSubject(), document.getXmlDSig());
-		});
+		try {
+			LOG.info("downloadSigningFile(" + id + ",0)");
+			filesApi.downloadSigningFile(id, 0);
+			java.io.InputStream get = new ByteArrayInputStream(new byte[0]);
+			byte[] bytes = IOUtils.readBytesFromStream(get);
+			LOG.info("downloadSigningFile(" + id + ",0): " + bytes.length + " bytes");
+		
+			try (PDDocument pdf = org.apache.pdfbox.Loader.loadPDF(bytes)) {
+				PDSignature signature = pdf.getSignatureDictionaries().getFirst();
+				return new Signature(approvalUrl, signature.getName(), encodeBase64String(signature.getContents(bytes)));
+			}
+		} catch (Exception e) {
+			LOG.error("Failed to download signature for " + id, e);
+			Throwable cause = e.getCause() == null
+					? e
+					: e.getCause();
+			return new Signature(approvalUrl, String.valueOf(id), cause.getClass().getName() + " (" + cause.getMessage() + ")");
+		}
 	}
 	
-	private static RecipientDTO createRecipient() {
-		RecipientDTO recipient = new RecipientDTO();
-		recipient.setSendDistributionDocument(false);
-		recipient.setSendDistributionNotification(false);
+	private static CreateRecipientRequest createRecipient() {
+		CreateRecipientRequest recipient = new CreateRecipientRequest();
 		recipient.setSendWelcomeNotification(false);
-		recipient.setDistributionMethod(NONE);
-		recipient.setSigningMethod(SWEDISH_BANKID);
+		recipient.setSigningMethod(NUMBER_5); // BankID
 		recipient.setName("Kaninägare");
 		recipient.setEmail("kaninregistret@skvf.se");
 		return recipient;
 	}
 
-	static SenderDTO createSender() {
-		SenderDTO sender = new SenderDTO();
+	static CreateSenderDetailsRequest createSender() {
+		CreateSenderDetailsRequest sender = new CreateSenderDetailsRequest();
 		sender.setName("Kaninregistret");
 		sender.setCompanyName("Sveriges Kaninvälfärdsförening");
 		sender.setEmail("kaninregistret@skvf.se");
 		return sender;
 	}
 
-	private static DocumentDTO createDocument(URL pdf) throws IOException {
-		DocumentDTO document = new DocumentDTO();
-		ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-		copy(pdf.openStream(), bytes);
-		document.setData(encodeBase64String(bytes.toByteArray()));
-		document.setId(randomUUID().toString());
-		document.setMimeType(PDF);
-		String filename = pdf.getPath().substring(pdf.getPath().lastIndexOf('/')+1);
-		document.setName(decode(filename, UTF_8));
-		document.setIsShared(false);
-		return document;
-	}
-
-	private void logout(String session) throws IOException {
-	}
-
-	private String login() throws IOException {
-		LoginRequestDTO request = new LoginRequestDTO();
-		request.setEmail(email);
-		request.setPassword(sha64(password));
-		LOG.info("login()");
-		try {
-			
-			String session = addo.login(request);
-			if (session != null) {
-				if (session.startsWith("\"")) {
-					session = session.substring(1);
-				}
-				if (session.endsWith("\"")) {
-					session = session.substring(0, session.length() - 1);
-				}
-			}
-			if (isBlank(session) || 
-					session.equals("00000000-0000-0000-0000-000000000000")) {
-				throw new IOException("Addo login failed");
-			}
-			LOG.info("login(): " + session);
-			return session;
-			
-		} catch (WebApplicationException error) {
-			LOG.error("Addo login failed: " + error.getResponse().readEntity(String.class));
-			throw error;
-		}
-	}
-
 	static String sha64(String string) {
 		return encodeBase64String(digest(getSha512Digest(), string.getBytes()));
+	}
+	
+	private static <T> T apiCall(Supplier<T> call) throws IOException {
+		try {
+			return call.get();
+		} catch (WebApplicationException e) {
+			LOG.error("Addo error", e);
+			throw e;
+		} catch (Exception e) {
+			LOG.error("Unexpected error", e);
+			throw new IOException("Addo error", e);
+		}
 	}
 }

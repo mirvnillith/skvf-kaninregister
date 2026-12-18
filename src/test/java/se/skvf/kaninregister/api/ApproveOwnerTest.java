@@ -1,10 +1,10 @@
 package se.skvf.kaninregister.api;
 
 import static java.util.UUID.randomUUID;
+import static javax.ws.rs.core.Response.Status.ACCEPTED;
 import static javax.ws.rs.core.Response.Status.NOT_FOUND;
 import static javax.ws.rs.core.Response.Status.NO_CONTENT;
 import static javax.ws.rs.core.Response.Status.OK;
-import static javax.ws.rs.core.Response.Status.ACCEPTED;
 import static javax.ws.rs.core.Response.Status.UNAUTHORIZED;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.atLeastOnce;
@@ -17,8 +17,6 @@ import static se.skvf.kaninregister.api.BunnyRegistryApiImpl.SESSION_SIGNING;
 import java.io.IOException;
 import java.net.URL;
 import java.util.Optional;
-
-import javax.ws.rs.core.Response.Status;
 
 import org.junit.jupiter.api.Test;
 
@@ -66,11 +64,11 @@ public class ApproveOwnerTest extends BunnyRegistryApiTest {
 		
 		Signing signing = assertStartSigning(session, owner);
 		
-		when(signingService.checkSigning(signing.getToken())).thenReturn(Optional.of(true));
+		when(signingService.checkSigning(signing.getId())).thenReturn(Optional.of(true));
 		
 		String subject = randomUUID().toString();
 		String signature = randomUUID().toString();
-		when(signingService.getSignature(signing.getToken())).thenReturn(new Signature(url.toString(), subject, signature));
+		when(signingService.getSignature(signing.getId())).thenReturn(new Signature(url.toString(), subject, signature));
 		
 		api.approveOwner(owner.getId());
 		
@@ -86,7 +84,7 @@ public class ApproveOwnerTest extends BunnyRegistryApiTest {
 	}
 
 	private Signing assertStartSigning(String session, Owner owner) throws IOException {
-		Signing signing = new Signing(randomUUID().toString(), randomUUID().toString(), randomUUID().toString());
+		Signing signing = new Signing(randomUUID().toString(), 123);
 		when(signingService.startSigning()).thenReturn(signing);
 		
 		api.approveOwner(owner.getId());
@@ -111,7 +109,7 @@ public class ApproveOwnerTest extends BunnyRegistryApiTest {
 		Signing signing = assertStartSigning(session, owner);
 		
 		when(sessions.getAttribute(session, SESSION_SIGNING)).thenReturn(signing);
-		when(signingService.checkSigning(signing.getToken())).thenReturn(Optional.of(false));
+		when(signingService.checkSigning(signing.getId())).thenReturn(Optional.of(false));
 		
 		assertError(NO_CONTENT, () -> api.approveOwner(owner.getId()));
 		
@@ -131,7 +129,7 @@ public class ApproveOwnerTest extends BunnyRegistryApiTest {
 		Signing signing = assertStartSigning(session, owner);
 		
 		when(sessions.getAttribute(session, SESSION_SIGNING)).thenReturn(signing);
-		when(signingService.checkSigning(signing.getToken())).thenReturn(Optional.empty());
+		when(signingService.checkSigning(signing.getId())).thenReturn(Optional.empty());
 		
 		api.approveOwner(owner.getId());
 		

@@ -12,13 +12,13 @@ public class SignOfflineTest extends BunnyRegistryApiTest {
 	@Test
 	public void signOffline() throws IOException {
 		
-		String token = randomUUID().toString();
+		String token = "123";
 		OfflineSignatureDTO dto = new OfflineSignatureDTO();
 		dto.setSubject(randomUUID().toString());
 		dto.setSuccess(true);
 		
 		api.signOffline(token, dto);
 		
-		verify(signingService).setSigningState(token, dto.getSubject(), dto.getSuccess());
+		verify(signingService).setSigningState(123, dto.getSubject(), dto.getSuccess());
 	}
 }

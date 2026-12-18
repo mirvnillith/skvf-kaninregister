@@ -1,30 +1,18 @@
 package se.skvf.kaninregister.addo;
 
 import static java.io.File.createTempFile;
-import static java.util.Collections.singletonList;
 import static java.util.UUID.randomUUID;
-import static net.vismaaddo.api.DocumentDTO.MimeTypeEnum.PDF;
-import static org.apache.commons.codec.binary.Base64.encodeBase64String;
 import static org.apache.commons.io.FileUtils.writeByteArrayToFile;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.mock;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
-import static se.skvf.kaninregister.addo.AddoSigningService.ONE_DAY;
 import static se.skvf.kaninregister.addo.AddoSigningService.SIGNING_COMMENT;
 import static se.skvf.kaninregister.addo.AddoSigningService.SIGNING_NAME;
-import static se.skvf.kaninregister.addo.AddoSigningService.sha64;
-import static se.skvf.kaninregister.addo.DistributionMethod.NONE;
-import static se.skvf.kaninregister.addo.SigningMethod.FINNISH_TUPAS;
 import static se.skvf.kaninregister.addo.SigningMethod.SWEDISH_BANKID;
-import static se.skvf.kaninregister.addo.SigningState.CAMPAIGN_STARTED;
-import static se.skvf.kaninregister.addo.SigningState.COMPLETED;
-import static se.skvf.kaninregister.addo.SigningState.CREATED;
-import static se.skvf.kaninregister.addo.SigningState.EXPIRED;
-import static se.skvf.kaninregister.addo.SigningState.FAILED;
-import static se.skvf.kaninregister.addo.SigningState.REJECTED;
-import static se.skvf.kaninregister.addo.SigningState.STARTED;
-import static se.skvf.kaninregister.addo.SigningState.STOPPED;
 
 import java.io.File;
 import java.io.IOException;
@@ -33,7 +21,6 @@ import java.util.Optional;
 import java.util.stream.Stream;
 
 import javax.ws.rs.WebApplicationException;
-import javax.ws.rs.core.Response;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -45,21 +32,16 @@ import org.mockito.Captor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 
-import net.vismaaddo.api.InitiateSigningRequestDTO;
-import net.vismaaddo.api.InitiateSigningResponseDTO;
-import net.vismaaddo.api.LoginRequestDTO;
-import net.vismaaddo.api.RecipientStatusDTO;
-import net.vismaaddo.api.SigningDTO;
-import net.vismaaddo.api.SigningDataDTO;
-import net.vismaaddo.api.SigningDocumentDTO;
-import net.vismaaddo.api.SigningRecipientDTO;
-import net.vismaaddo.api.SigningRequestDTO;
-import net.vismaaddo.api.SigningStatusDTO;
-import net.vismaaddo.api.SigningTemplateDTO;
-import net.vismaaddo.api.SigningTemplatesDTO;
-import net.vismaaddo.api.TemplateOverrideDTO;
-import net.vismaaddo.api.TransactionStatusDTO;
-import net.vismaaddo.api.VismaAddoApi;
+import net.addosign.api.v1.CreateSigningRequest;
+import net.addosign.api.v1.CreateSigningResponse;
+import net.addosign.api.v1.RecipientDetailsResponse;
+import net.addosign.api.v1.RecipientStateEnum;
+import net.addosign.api.v1.RecipientsApi;
+import net.addosign.api.v1.RequestSigningMethodEnum;
+import net.addosign.api.v1.SigningFilesApi;
+import net.addosign.api.v1.SigningsApi;
+import net.addosign.api.v1.UploadFileResponse;
+import net.addosign.api.v1.UploadsApi;
 import se.skvf.kaninregister.BunnyTest;
 
 public class AddoSigningServiceTest extends BunnyTest {
@@ -72,89 +54,52 @@ public class AddoSigningServiceTest extends BunnyTest {
 	private AddoSigningService service;
 
 	@Mock
-	private VismaAddoApi addo;
-
-	@Captor
-	private ArgumentCaptor<LoginRequestDTO> loginRequest;
+	private UploadsApi uploadApi;
+	@Mock
+	private SigningsApi signingApi;
+	@Mock
+	private RecipientsApi recipientApi;
+	@Mock
+	private SigningFilesApi filesApi;
 	
 	@Captor
-	private ArgumentCaptor<InitiateSigningRequestDTO> signingRequest;
+	private ArgumentCaptor<CreateSigningRequest> signingRequest;
 	
 	private String approvalUrl;
 	private String url;
-	private String email;
-	private String password;
+	private String token;
+	private int group;
+	private String storageId;
 	
 	@BeforeEach
 	public void setup() {
 		url = randomUUID().toString();
 		service.setUrl(url);
-		email = randomUUID().toString();
-		service.setEmail(email);
-		password = randomUUID().toString();
-		service.setPassword(password);
+		token = randomUUID().toString();
+		service.setToken(token);
 		approvalUrl = randomUUID().toString();
 		service.setApprovalUrl(approvalUrl);
+		group = (int) randomUUID().getLeastSignificantBits();
+		service.setGroup(group);
+		
+		storageId = randomUUID().toString();
+		UploadFileResponse storage = new UploadFileResponse();
+		storage.setStorageId(storageId);
+		when(uploadApi.uploadFile(any())).thenReturn(storage);
 	}
 	
-	@Test
-	public void startSigning_loginError() throws Exception {
-		
-		WebApplicationException error = mockLoginError();
-		
-		WebApplicationException exception = assertThrows(WebApplicationException.class, () -> service.startSigning());
-		assertThat(exception).isSameAs(error);
-		
-		verifyLogin();
-	}
-	
-	private void verifyLogin() {
-		assertThat(loginRequest.getValue())
-			.extracting("email", "password")
-			.containsExactly(email, sha64(password));
-	}
-
 	@Test
 	public void startSigning_signingError() throws Exception {
 		
 		service.setTestUrl(url(new byte[0]));
 		
-		String session = mockSession();
-		mockTemplate(session);
-		
 		WebApplicationException error = new WebApplicationException(randomUUID().toString());
-		when(addo.initiateSigning(signingRequest.capture())).thenThrow(error);
-		try {
-
-			WebApplicationException exception = assertThrows(WebApplicationException.class, () -> service.startSigning());
-			assertThat(exception).isSameAs(error);
-			
-		} finally {
-			verifySession(session);
-		}
+		when(signingApi.createSigning(eq(group), signingRequest.capture())).thenThrow(error);
+		
+		WebApplicationException exception = assertThrows(WebApplicationException.class, () -> service.startSigning());
+		assertThat(exception).isSameAs(error);
 	}
 	
-	private String mockTemplate(String session) {
-		
-		String templateId = randomUUID().toString();
-		
-		SigningTemplatesDTO templates = new SigningTemplatesDTO();
-		
-		SigningTemplateDTO tupasTemplate = new SigningTemplateDTO();
-		tupasTemplate.setId(randomUUID().toString());
-		tupasTemplate.setSigningMethod(FINNISH_TUPAS);
-		templates.getSigningTemplateItems().add(tupasTemplate);
-		
-		SigningTemplateDTO bankIdTemplate = new SigningTemplateDTO();
-		bankIdTemplate.setId(templateId);
-		bankIdTemplate.setSigningMethod(SWEDISH_BANKID);
-		templates.getSigningTemplateItems().add(bankIdTemplate);
-		
-		when(addo.getSigningTemplates(session)).thenReturn(templates);
-		
-		return templateId;
-	}
-
 	private static URL url(byte[] content) throws IOException {
 		File file = createTempFile("addo", "pdf");
 		file.deleteOnExit();
@@ -167,19 +112,11 @@ public class AddoSigningServiceTest extends BunnyTest {
 		
 		service.setTestUrl(url(new byte[0]));
 		
-		String session = mockSession();
-		mockTemplate(session);
-		
-		NullPointerException error = new NullPointerException(randomUUID().toString());
-		when(addo.initiateSigning(signingRequest.capture())).thenThrow(error);
-		try {
+		NullPointerException error = new NullPointerException();
+		when(signingApi.createSigning(eq(group), signingRequest.capture())).thenThrow(error);
 			
-			IOException exception = assertThrows(IOException.class, () -> service.startSigning());
-			assertThat(exception.getCause()).isSameAs(error);
-			
-		} finally {
-			verifySession(session);
-		}
+		IOException exception = assertThrows(IOException.class, () -> service.startSigning());
+		assertThat(exception.getCause()).isSameAs(error);
 	}
 	
 	@Test
@@ -188,263 +125,153 @@ public class AddoSigningServiceTest extends BunnyTest {
 		String data = randomUUID().toString();
 		service.setTestUrl(url(data.getBytes()));
 		
-		String session = mockSession();
-		String templateId = mockTemplate(session);
+		CreateSigningResponse signingResponse = new CreateSigningResponse();
+		signingResponse.setId((int)randomUUID().getLeastSignificantBits());
 		
-		InitiateSigningResponseDTO signingResponse = new InitiateSigningResponseDTO();
-		signingResponse.setSigningToken(randomUUID().toString());
+		when(signingApi.createSigning(eq(group), signingRequest.capture())).thenReturn(signingResponse);
 		
-		when(addo.initiateSigning(signingRequest.capture())).thenReturn(signingResponse);
-		
-		SigningStatusDTO statusResponse = new SigningStatusDTO();
-		RecipientStatusDTO recipient = new RecipientStatusDTO();
-		TransactionStatusDTO transaction = new TransactionStatusDTO();
-		transaction.setTransactionToken(randomUUID().toString());
-		recipient.setTransactions(singletonList(transaction));
-		statusResponse.setRecipients(singletonList(recipient));
-		
-		when(addo.getSigningStatus(session, signingResponse.getSigningToken())).thenReturn(statusResponse);
+		RecipientDetailsResponse recipientResponse = new RecipientDetailsResponse();
+		recipientResponse.setUrl(randomUUID().toString());
+		when(recipientApi.getRecipient(signingResponse.getId(), 0)).thenReturn(recipientResponse);
 
-		try {
-		
-			Signing signing = service.startSigning();
-			assertThat(signing.getToken())
-				.isEqualTo(signingResponse.getSigningToken());
-			assertThat(signing.getTransactionUrl())
-				.startsWith(url)
-				.endsWith(transaction.getTransactionToken());
+		Signing signing = service.startSigning();
+		assertThat(signing.getId())
+			.isEqualTo(signingResponse.getId());
+		assertThat(signing.getTransactionUrl())
+			.isEqualTo(recipientResponse.getUrl());
 
-			InitiateSigningRequestDTO request = signingRequest.getValue();
-			assertThat(request.getToken())
-				.isEqualTo(session);
+		CreateSigningRequest request = signingRequest.getValue();
 
-			TemplateOverrideDTO templateOverride = request.getTemplateOverride();
-			assertThat(templateOverride.getDuration())
-				.isEqualTo(ONE_DAY);
-			assertThat(templateOverride.getNotificationInterval())
-				.isEqualTo(NONE);
-			assertThat(templateOverride.getLastReminder())
-				.isEqualTo(NONE);
+		assertThat(request.getNotificationIntervalDays())
+			.isEqualTo(100);
+		assertThat(request.getLastReminderDays())
+			.isEqualTo(0);
 			
-			SigningRequestDTO signingRequest = request.getRequest();
-			assertThat(signingRequest.getName())
-				.isEqualTo(SIGNING_NAME);
-			assertThat(signingRequest.getSigningTemplateId())
-				.isEqualTo(templateId);
-			assertThat(signingRequest.getStartDate())
-				.startsWith("/Date(")
-				.endsWith(")/");
+		assertThat(request.getName())
+			.isEqualTo(SIGNING_NAME);
+		assertThat(request.getStartsAt())
+			.isNull();
 			
-			SigningDataDTO signingData = signingRequest.getSigningData();
-			assertThat(signingData.getSender())
-				.usingRecursiveComparison()
-				.isEqualTo(AddoSigningService.createSender());
-			assertThat(signingData.getSenderComment())
-				.isEqualTo(SIGNING_COMMENT);
-			assertThat(signingData.getAllowInboundEnclosures())
-				.isFalse();
-			assertThat(signingData.getAllowRecipientComment())
-				.isFalse();
+		assertThat(request.getSenderDetails())
+			.usingRecursiveComparison()
+			.isEqualTo(AddoSigningService.createSender());
+		assertThat(request.getFiles())
+			.hasSize(1)
+			.allSatisfy(f -> {
+				assertThat(f.getStorageId()).isEqualTo(storageId);
+			});
+		assertThat(request.getFileGroups())
+			.hasSize(1)
+			.allSatisfy(fg -> {
+				assertThat(fg.getId()).isEqualTo(0);
+			});
+		assertThat(request.getRecipientGroups())
+			.hasSize(1)
+			.allSatisfy(rg -> {
+				assertThat(rg.getId()).isEqualTo(0);
+			});
+		assertThat(request.getStages())
+			.hasSize(1)
+			.allSatisfy(s -> {
+				assertThat(s.getSenderComment()).isEqualTo(SIGNING_COMMENT);
+			});
 			
-			assertThat(signingData.getRecipients())
-				.hasSize(1)
-				.allSatisfy(r -> {
-					assertThat(r.getSendDistributionDocument()).isFalse();
-					assertThat(r.getSendDistributionNotification()).isFalse();
-					assertThat(r.getSendWelcomeNotification()).isFalse();
-					assertThat(r.getDistributionMethod()).isEqualTo(NONE);
-					assertThat(r.getSigningMethod()).isEqualTo(SWEDISH_BANKID);
-				});
-			
-			assertThat(signingData.getDocuments())
-				.hasSize(1)
-				.allSatisfy(d -> {
-					assertThat(d.getName()).startsWith("addo").endsWith("pdf");
-					assertThat(d.getMimeType()).isEqualTo(PDF);
-					assertThat(d.getData()).isEqualTo(encodeBase64String(data.getBytes()));
-				});
-			
-		} finally {
-			verifySession(session);
-		}
-	}
-	
-	@Test
-	public void checkSigning_loginError() throws Exception {
-		
-		WebApplicationException error = mockLoginError();
-		
-		WebApplicationException exception = assertThrows(WebApplicationException.class, () -> service.checkSigning(null));
-		assertThat(exception).isSameAs(error);
-		
-		verifyLogin();
+		assertThat(request.getRecipients())
+			.hasSize(1)
+			.allSatisfy(r -> {
+				assertThat(r.getDistributionMethods()).isEmpty();
+				assertThat(r.getSendWelcomeNotification()).isFalse();
+				assertThat(r.getNotificationMethods()).isEmpty();
+				assertThat(r.getSigningMethod()).isEqualTo(RequestSigningMethodEnum.NUMBER_5); // BankID
+			});
 	}
 	
 	@Test
 	public void checkSigning_statusError() throws Exception {
 		
-		String token = randomUUID().toString();
+		int id = (int) randomUUID().getLeastSignificantBits();
 		
-		String session = mockSession();
-		
-		WebApplicationException error = new WebApplicationException(token);
-		when(addo.getSigningStatus(session, token)).thenThrow(error);
-		try {
+		WebApplicationException error = new WebApplicationException();
+		when(recipientApi.getRecipient(id, 0)).thenThrow(error);
 			
-			WebApplicationException exception = assertThrows(WebApplicationException.class, () -> service.checkSigning(token));
-			assertThat(exception).isSameAs(error);
-			
-		} finally {
-			verifySession(session);
-		}
+		WebApplicationException exception = assertThrows(WebApplicationException.class, () -> service.checkSigning(id));
+		assertThat(exception).isSameAs(error);
 	}
 	
 	@Test
 	public void checkSigning_apiError() throws Exception {
 		
-		String token = randomUUID().toString();
+		int id = (int) randomUUID().getLeastSignificantBits();
 		
-		String session = mockSession();
-		
-		NullPointerException error = new NullPointerException(token);
-		when(addo.getSigningStatus(session, token)).thenThrow(error);
-		try {
+		NullPointerException error = new NullPointerException();
+		when(recipientApi.getRecipient(id, 0)).thenThrow(error);
 			
-			IOException exception = assertThrows(IOException.class, () -> service.checkSigning(token));
-			assertThat(exception.getCause()).isSameAs(error);
-			
-		} finally {
-			verifySession(session);
-		}
+		IOException exception = assertThrows(IOException.class, () -> service.checkSigning(id));
+		assertThat(exception.getCause()).isSameAs(error);
 	}
 	
 	@ParameterizedTest
 	@MethodSource("signingStatusScenarios")
-	public void checkSigning(int state, Optional<Boolean> expectedStatus) throws Exception {
+	public void checkSigning(RecipientStateEnum state, Optional<Boolean> expectedStatus) throws Exception {
 		
-		String token = randomUUID().toString();
+		int id = (int) randomUUID().getLeastSignificantBits();
 		
-		String session = mockSession();
-		
-		SigningStatusDTO statusResponse = new SigningStatusDTO();
+		RecipientDetailsResponse statusResponse = new RecipientDetailsResponse();
 		statusResponse.setState(state);
 		
-		when(addo.getSigningStatus(session, token)).thenReturn(statusResponse);
-		try {
+		when(recipientApi.getRecipient(id, 0)).thenReturn(statusResponse);
 			
-			assertThat(service.checkSigning(token)).isEqualTo(expectedStatus);
-			
-		} finally {
-			verifySession(session);
-		}
+		assertThat(service.checkSigning(id)).isEqualTo(expectedStatus);
 	}
 	
 	public static Stream<Arguments> signingStatusScenarios() {
 		return Stream.of(
-					Arguments.of(CAMPAIGN_STARTED, SIGNING_ONGOING),
-					Arguments.of(COMPLETED, SIGNING_SUCCESSFUL),
-					Arguments.of(CREATED, SIGNING_ONGOING),
-					Arguments.of(EXPIRED, SIGNING_FAILED),
-					Arguments.of(FAILED, SIGNING_FAILED),
-					Arguments.of(REJECTED, SIGNING_FAILED),
-					Arguments.of(STARTED, SIGNING_ONGOING),
-					Arguments.of(STOPPED, SIGNING_FAILED)
+					Arguments.of(RecipientStateEnum.NUMBER_2, SIGNING_ONGOING), // Pending
+					Arguments.of(RecipientStateEnum.NUMBER_6, SIGNING_SUCCESSFUL), // Completed
+					Arguments.of(RecipientStateEnum.NUMBER_1, SIGNING_ONGOING), // Created
+					Arguments.of(RecipientStateEnum.NUMBER_7, SIGNING_FAILED), // Expired
+					Arguments.of(RecipientStateEnum.NUMBER_MINUS_1, SIGNING_FAILED), // Failed
+					Arguments.of(RecipientStateEnum.NUMBER_10, SIGNING_FAILED), // Rejected
+					Arguments.of(RecipientStateEnum.NUMBER_3, SIGNING_ONGOING), // Started
+					Arguments.of(RecipientStateEnum.NUMBER_8, SIGNING_FAILED) // Cancelled
 				);
 	}
 
 	@Test
-	public void getSignature_loginError() throws Exception {
-		
-		WebApplicationException error = mockLoginError();
-		
-		WebApplicationException exception = assertThrows(WebApplicationException.class, () -> service.getSignature(null));
-		assertThat(exception).isSameAs(error);
-		
-		verifyLogin();
-	}
-	
-	@Test
 	public void getSignature_getError() throws Exception {
 		
-		String token = randomUUID().toString();
+		int id = (int) randomUUID().getLeastSignificantBits();
 		
-		String session = mockSession();
-		
-		WebApplicationException error = new WebApplicationException(token);
-		when(addo.getSigning(session, token)).thenThrow(error);
-		try {
-			
-			WebApplicationException exception = assertThrows(WebApplicationException.class, () -> service.getSignature(token));
-			assertThat(exception).isSameAs(error);
-			
-		} finally {
-			verifySession(session);
-		}
+		WebApplicationException error = new WebApplicationException();
+		doThrow(error).when(filesApi).downloadSigningFile(id, 0);
+
+		assertThat(service.getSignature(id))
+			.extracting("subject", "signature")
+			.containsExactly("" + id, "javax.ws.rs.WebApplicationException (HTTP 500 Internal Server Error)");
 	}
 	
 	@Test
 	public void getSignature_apiError() throws Exception {
 		
-		String token = randomUUID().toString();
+		int id = (int) randomUUID().getLeastSignificantBits();
 		
-		String session = mockSession();
-		
-		NullPointerException error = new NullPointerException(token);
-		when(addo.getSigning(session, token)).thenThrow(error);
-		try {
+		NullPointerException error = new NullPointerException();
+		doThrow(error).when(filesApi).downloadSigningFile(id, 0);
 			
-			IOException exception = assertThrows(IOException.class, () -> service.getSignature(token));
-			assertThat(exception.getCause()).isSameAs(error);
-			
-		} finally {
-			verifySession(session);
-		}
+		assertThat(service.getSignature(id))
+			.extracting("subject", "signature")
+			.containsExactly("" + id, "java.lang.NullPointerException (null)");
 	}
 
 	@Test
-	public void getSignature() throws Exception {
+	public void getSignature_unknown() throws Exception {
 		
-		String token = randomUUID().toString();
+		int id = (int) randomUUID().getLeastSignificantBits();
 		
-		String session = mockSession();
-		
-		SigningDTO signingResponse = new SigningDTO();
-		SigningRecipientDTO recipient = new SigningRecipientDTO();
-		recipient.setSignatureIdentifier(randomUUID().toString());
-		recipient.setSignatureSubject(randomUUID().toString());
-		signingResponse.setRecipients(singletonList(recipient));
-		SigningDocumentDTO document = new SigningDocumentDTO();
-		document.setXmlDSig(randomUUID().toString());
-		signingResponse.setDocuments(singletonList(document));
-		
-		when(addo.getSigning(session, token)).thenReturn(signingResponse);
-		try {
+		doNothing().when(filesApi).downloadSigningFile(id, 0);
 			
-			assertThat(service.getSignature(token))
-				.extracting("subject", "signature")
-				.containsExactly(recipient.getSignatureSubject(), document.getXmlDSig());
-			
-		} finally {
-			verifySession(session);
-		}
-	}
-	
-	private void verifySession(String session) throws Exception {
-		verifyLogin();
-	}
-
-	private String mockSession() throws Exception {
-		String session = randomUUID().toString();
-		when(addo.login(loginRequest.capture())).thenReturn(session);
-		return session;
-	}
-	
-	private WebApplicationException mockLoginError() throws Exception {
-		
-		Response errorResponse = mock(Response.class);
-		when(errorResponse.readEntity(String.class)).thenReturn(randomUUID().toString());
-		WebApplicationException error = new WebApplicationException(randomUUID().toString(), errorResponse);
-		when(addo.login(loginRequest.capture())).thenThrow(error);
-		return error;
+		assertThat(service.getSignature(id))
+			.extracting("subject", "signature")
+			.containsExactly("" + id, "java.io.IOException (Error: End-of-File, expected line at offset 0)");
 	}
 }

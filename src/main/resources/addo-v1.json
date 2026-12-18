@@ -1,0 +1,5544 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "Addo Sign API V1 - BETA",
+    "description": "The Addo Sign API is a paid service. Please contact our [Support Department](https://www.addosign.com/en/help) to purchase this service.\n\n## Additional resources\n\nYou can find additional resources about the api usage [here](docs/).\n\n## Obtaining an access token\n\nTo access the API you need to provide a valid API access token. The token can be obtained from the Addo sign web admin website. In the user profile, scroll down to the \"Access tokens\" section (only shown when two-factor authentication is set up on the user) and\npress the \"Add new token\" button. Enter your details and press save. The token will only be displayed once, save it immediately.\n\n![find user profile](images/find-create-token-1.png)\n![find user profile](images/find-create-token-2.png)\n\n## Using the access token\n\nOnce an access token is obtained, it can be used to authenticate the API calls. The token should be provided in the \"Authorization\" header of the API calls as follows:\n\n```text\nAuthorization: Bearer <token>\n```\n\n## Error responses\n\nIn fault scenarios, the api will either:\n\n* return a HTTP status code and an empty body.\n* return a HTTP status code and a JSON body with the following format:\n<SchemaDefinition schemaRef=\"#/components/schemas/ProblemResultResponse\"/>\n\nIf a non 2XX status code is returned, the body, if present, should be read for the cause of the issue. The body will also contain the `traceId` property, the value of which can be sent to support for easier issue investigation and resolution.\n\n\n## Undocumented endpoints and parameters\n\nUndocumented endpoints, parameters and values should not be used. **They will be changed without any notice.**",
+    "version": "1"
+  },
+  "servers": [
+    {
+      "url": "https://demo.addosign.net/"
+    }
+  ],
+  "paths": {
+    "/api/v1/groups": {
+      "get": {
+        "tags": [
+          "Groups"
+        ],
+        "summary": "List member groups",
+        "description": "List all active groups the current user is member of",
+        "operationId": "ListMemberGroups",
+        "parameters": [
+          {
+            "name": "index",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "null",
+                "integer"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "null",
+                "integer"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupMemberListResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/groups/{groupId}/signing-templates": {
+      "get": {
+        "tags": [
+          "Signing templates"
+        ],
+        "summary": "List signing templates",
+        "description": "List of templates in a group",
+        "operationId": "ListSigningTemplates",
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "index",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "null",
+                "integer"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "null",
+                "integer"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SigningTemplatesResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/groups/{groupId}/signing-templates/{signingTemplateId}": {
+      "get": {
+        "tags": [
+          "Signing templates"
+        ],
+        "summary": "Get signing template",
+        "description": "Get signing template",
+        "operationId": "GetSigningTemplate",
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "signingTemplateId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SigningTemplateResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/groups/{groupId}/users": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "List group users",
+        "description": "List users that are members of the specified group",
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "GroupRole",
+            "in": "query",
+            "description": "1 = Member <br/>2 = GroupViewer <br/>3 = GroupAdministrator <br/>",
+            "schema": {
+              "$ref": "#/components/schemas/GroupRoleEnum"
+            }
+          },
+          {
+            "name": "Name",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Email",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Role",
+            "in": "query",
+            "description": "1 = Standard <br/>2 = Administrator <br/>",
+            "schema": {
+              "$ref": "#/components/schemas/UserRoleEnum"
+            }
+          },
+          {
+            "name": "State",
+            "in": "query",
+            "description": "1 = Pending <br/>2 = Active <br/>3 = Deactivated <br/>",
+            "schema": {
+              "$ref": "#/components/schemas/UserStateEnum"
+            }
+          },
+          {
+            "name": "Count",
+            "in": "query",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 0,
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "null",
+                "integer"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "Index",
+            "in": "query",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 0,
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "null",
+                "integer"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "SortProperty",
+            "in": "query",
+            "description": "1 = Email <br/>2 = Name <br/>3 = Role <br/>4 = State <br/>",
+            "schema": {
+              "$ref": "#/components/schemas/UserSortPropertyEnum"
+            }
+          },
+          {
+            "name": "SortReverse",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupUserListResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/signing-templates/{signingTemplateId}/signings": {
+      "post": {
+        "tags": [
+          "Signings"
+        ],
+        "summary": "Create signing from template",
+        "description": "<b>DEPRECATED: this endpoint will be removed in the future. Use 'Create signing' to create signings.</b></br> Creates a new signing based on the template provided. Returns new signing Id.",
+        "operationId": "CreateSigningFromTemplate",
+        "parameters": [
+          {
+            "name": "signingTemplateId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSigningFromTemplateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateSigningResponse"
+                }
+              }
+            }
+          }
+        },
+        "deprecated": true,
+        "security": [
+          {
+            "bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/groups/{groupId}/signings": {
+      "post": {
+        "tags": [
+          "Signings"
+        ],
+        "summary": "Create signing",
+        "description": "Creates a new signing.",
+        "operationId": "CreateSigning",
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSigningRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateSigningResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/groups/{groupId}/secure-transfers": {
+      "post": {
+        "tags": [
+          "Secure file transfers"
+        ],
+        "summary": "Create secure transfer",
+        "description": "Creates a new secure transfer. Returns new signing Id.",
+        "operationId": "CreateSecureTransfer",
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSecureTransferRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateSigningResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/signings/{signingId}": {
+      "get": {
+        "tags": [
+          "Signings"
+        ],
+        "summary": "Get signing details",
+        "description": "Get signing details",
+        "operationId": "GetSigning",
+        "parameters": [
+          {
+            "name": "signingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SigningDetailsResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": [ ]
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Signings"
+        ],
+        "summary": "Update signing",
+        "description": "All properties are nullable, as they are not required. Only provide fields, which are to be updated.",
+        "operationId": "UpdateSigning",
+        "parameters": [
+          {
+            "name": "signingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSigningRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "security": [
+          {
+            "bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/signings/{signingId}/file-groups/{fileGroupId}/files": {
+      "post": {
+        "tags": [
+          "File group files"
+        ],
+        "summary": "Upload file group files",
+        "description": "Upload the files of a file group that was created with an `externalUrl`. Call this from your server after the recipient was redirected to your url. The group can be filled once; afterwards HTTP 409 is returned. After the upload at least one file to sign must be available to every recipient in the stages the group is used in. Returns the url your site must send the recipient back to.",
+        "operationId": "UploadFileGroupFiles",
+        "parameters": [
+          {
+            "name": "signingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "fileGroupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadFileGroupFilesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadFileGroupFilesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IProblemResultResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IProblemResultResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IProblemResultResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/signings/{signingId}/cancel": {
+      "post": {
+        "tags": [
+          "Signings"
+        ],
+        "summary": "Cancel signing",
+        "description": "Immediately sets signing state to canceled. Aborting all recipient signing processes.",
+        "operationId": "CancelSigning",
+        "parameters": [
+          {
+            "name": "signingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "security": [
+          {
+            "bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/signings/{signingId}/files/{fileId}/data": {
+      "get": {
+        "tags": [
+          "Signing files"
+        ],
+        "summary": "Download signing file",
+        "description": "Download signed or unsigned files content, depending on current state of the file.",
+        "operationId": "DownloadSigningFile",
+        "parameters": [
+          {
+            "name": "signingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "fileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/signings/{signingId}/form-files/{fileId}/data": {
+      "get": {
+        "tags": [
+          "Form files"
+        ],
+        "summary": "Download form file",
+        "description": "Download the file content uploaded as a form answer.",
+        "operationId": "DownloadFormFile",
+        "parameters": [
+          {
+            "name": "signingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "fileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/signings/{signingId}/files": {
+      "get": {
+        "tags": [
+          "Signing files"
+        ],
+        "summary": "List signing files",
+        "description": "List signing files",
+        "operationId": "ListSigningFiles",
+        "parameters": [
+          {
+            "name": "signingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FileDetailsResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/signings/{signingId}/form-files": {
+      "get": {
+        "tags": [
+          "Form files"
+        ],
+        "summary": "List form files",
+        "description": "List form files",
+        "operationId": "ListFormFiles",
+        "parameters": [
+          {
+            "name": "signingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DetailsFormFileModel"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/signings/{signingId}/flow": {
+      "get": {
+        "tags": [
+          "Signings"
+        ],
+        "summary": "Get signing flow",
+        "description": "Get signing flow configuration",
+        "operationId": "GetSigningFlow",
+        "parameters": [
+          {
+            "name": "signingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SigningFlowResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/signings/{signingId}/reactivate": {
+      "post": {
+        "tags": [
+          "Signings"
+        ],
+        "summary": "Reactivate signing",
+        "description": "Reactivate signing, try to resend failed notifications or distributions",
+        "operationId": "ReactivateSigning",
+        "parameters": [
+          {
+            "name": "signingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "security": [
+          {
+            "bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/signings/{signingId}/recipients": {
+      "get": {
+        "tags": [
+          "Recipients"
+        ],
+        "summary": "List signing recipients",
+        "description": "List signing recipients",
+        "operationId": "ListSigningRecipients",
+        "parameters": [
+          {
+            "name": "signingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SigningRecipientItemResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/signings/{signingId}/rejections": {
+      "get": {
+        "tags": [
+          "Signings"
+        ],
+        "summary": "List signing rejections",
+        "description": "You may get list of advanced signing file group rejections. If none of the groups were rejected, empty response will be returned.",
+        "operationId": "ListRejections",
+        "parameters": [
+          {
+            "name": "signingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SigningRejectionResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/signings": {
+      "get": {
+        "tags": [
+          "Signings"
+        ],
+        "summary": "List signings",
+        "parameters": [
+          {
+            "name": "CreatedAtFrom",
+            "in": "query",
+            "description": "Filter signings since creation date.",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "CreatedAtTo",
+            "in": "query",
+            "description": "Filter signings until creation date.",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "CompletedAtFrom",
+            "in": "query",
+            "description": "Filter signings since completion date.",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "CompletedAtTo",
+            "in": "query",
+            "description": "Filter signings until completion date.",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "SortReverse",
+            "in": "query",
+            "description": "Default order is by creation date ascending.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "Count",
+            "in": "query",
+            "description": "Limit results count. Default \n50",
+            "schema": {
+              "maximum": 200,
+              "minimum": 1,
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "null",
+                "integer"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "Index",
+            "in": "query",
+            "description": "Skip a number of first results.",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "null",
+                "integer"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SigningListItemResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/signings/{signingId}/recipients/{recipientId}": {
+      "get": {
+        "tags": [
+          "Recipients"
+        ],
+        "summary": "Get recipient details",
+        "description": "Get recipient details",
+        "operationId": "GetRecipient",
+        "parameters": [
+          {
+            "name": "signingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "recipientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecipientDetailsResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": [ ]
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Recipients"
+        ],
+        "summary": "Update recipient",
+        "description": "All properties are nullable, as they are not required. Only provide fields, which are to be updated. AuthenticationMethod and SigningMethod must be provided as a pair. Either provide both or neither.",
+        "operationId": "UpdateRecipient",
+        "parameters": [
+          {
+            "name": "signingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "recipientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRecipientRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateRecipientResponse"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "security": [
+          {
+            "bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/signings/{signingId}/recipients/{recipientId}/resend": {
+      "post": {
+        "tags": [
+          "Recipients"
+        ],
+        "summary": "Resend notification or distribution message",
+        "description": "Immediately registers new notification or distribution to recipient using delivery method defined. Can be used once in 60 minutes.",
+        "parameters": [
+          {
+            "name": "signingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "recipientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "security": [
+          {
+            "bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/uploads": {
+      "post": {
+        "tags": [
+          "Uploads"
+        ],
+        "summary": "Upload file",
+        "description": "Max file size 1GB. File will be stored in temporary storage. Deleted after 24 hours if unused.",
+        "operationId": "UploadFile",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "required": [
+                  "formfile"
+                ],
+                "type": "object",
+                "properties": {
+                  "formfile": {
+                    "$ref": "#/components/schemas/IFormFile"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadFileResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": [ ]
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "label": "C#",
+            "lang": "csharp",
+            "source": "using var httpClient = new HttpClient();\nhttpClient.BaseAddress = new Uri(\"https://demo.addosign.net/api/v1/\");\nhttpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(\"Bearer\", \"{your_access_token}\");\n\nusing var fileStream = File.OpenRead(\"path/to/your/document.pdf\");\nvar fileContent = new StreamContent(fileStream);\nfileContent.Headers.ContentType = new MediaTypeHeaderValue(\"application/pdf\");\n\nusing var requestContent = new MultipartFormDataContent();\nrequestContent.Add(fileContent, \"formfile\", \"document.pdf\");\n\nusing var response = await httpClient.PostAsync(\"uploads\", requestContent);\n\nvar result = await response.Content.ReadAsStringAsync();"
+          }
+        ]
+      }
+    },
+    "/api/v1/cpr-validations": {
+      "post": {
+        "tags": [
+          "Cpr validation"
+        ],
+        "summary": "Create cpr validation.",
+        "description": "Create cpr validation, send notification to the recipient.",
+        "operationId": "SendCprValidationInvitation",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CprValidationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/integrations": {
+      "get": {
+        "tags": [
+          "Integrations"
+        ],
+        "summary": "Get active integrations",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/IntegrationResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/sub-accounts": {
+      "get": {
+        "tags": [
+          "Subaccounts"
+        ],
+        "summary": "List subaccounts",
+        "parameters": [
+          {
+            "name": "Count",
+            "in": "query",
+            "description": "Limit results count.",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 0,
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "null",
+                "integer"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "Index",
+            "in": "query",
+            "description": "Skip a number of first results.",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 0,
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "null",
+                "integer"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "SortProperty",
+            "in": "query",
+            "description": "1 = CompanyName <br/>2 = State <br/>",
+            "schema": {
+              "$ref": "#/components/schemas/AccountSortProperty"
+            }
+          },
+          {
+            "name": "SortReverse",
+            "in": "query",
+            "description": "Default order is by id ascending.",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubAccountsListModel"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": [ ]
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Subaccounts"
+        ],
+        "summary": "Create subaccount",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubAccountCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedSubAccountModel"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/methods/signing": {
+      "get": {
+        "tags": [
+          "Methods"
+        ],
+        "summary": "Get signing methods",
+        "description": "Get methods available for signing",
+        "operationId": "GetSigningMethods",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ResponseSigningMethodEnum"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/signing-portal-api/v1/toc": {
+      "post": {
+        "tags": [
+          "Transfer of control"
+        ],
+        "summary": "Initiate flow",
+        "description": "Initiate the transfer of control flow. Call this endpoint before redirecting user to 'Start'",
+        "operationId": "Initiate",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InitiateTransferOfControlRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": [ ]
+          }
+        ]
+      },
+      "get": {
+        "tags": [
+          "Transfer of control"
+        ],
+        "summary": "Start flow",
+        "description": "To start the transfer of control flow, redirect user to this endpoint. User will be redirected to fill out a form or to sign documents.",
+        "operationId": "Start",
+        "parameters": [
+          {
+            "name": "recipient_token",
+            "in": "query",
+            "description": "Recipient (transaction) token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "exchange_token",
+            "in": "query",
+            "description": "Exchange token, returned from 'InitiateToc' endpoint",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "transfer_token_text",
+            "in": "query",
+            "description": "Transfer token text",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [ ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AccountLanguageEnum": {
+        "enum": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "type": "integer",
+        "description": "1 = Danish <br/>2 = English <br/>3 = Norwegian <br/>4 = Swedish <br/>5 = Finnish <br/>6 = Dutch <br/>"
+      },
+      "AccountSortProperty": {
+        "enum": [
+          1,
+          2
+        ],
+        "type": "integer",
+        "description": "1 = CompanyName <br/>2 = State <br/>"
+      },
+      "AccountStateEnum": {
+        "enum": [
+          0,
+          1,
+          2
+        ],
+        "type": "integer",
+        "description": "0 = Deactivated <br/>1 = Active <br/>2 = CreationPending <br/>"
+      },
+      "AttachmentTypeEnum": {
+        "enum": [
+          0,
+          1,
+          2
+        ],
+        "type": "integer",
+        "description": "0 = NoDocuments <br/>1 = AttachDocuments <br/>2 = DownloadLink <br/>"
+      },
+      "AuthenticationMethodEnum": {
+        "enum": [
+          0,
+          3,
+          4,
+          5,
+          8,
+          9,
+          11,
+          13,
+          14,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24
+        ],
+        "type": "integer",
+        "description": "0 = None <br/>3 = TwoFactorVerification <br/>4 = Siths <br/>5 = Efos <br/>8 = NorwegianBankId <br/>9 = SwedishBankId <br/>11 = SecretCode <br/>13 = FTN <br/>14 = Freja <br/>18 = MitId <br/>19 = FrejaOrg <br/>20 = FrejaPlus <br/>21 = MitIdCompany <br/>22 = NordicEId <br/>23 = Samleikin <br/>24 = Audkenni <br/>"
+      },
+      "CallbackTypeEnum": {
+        "enum": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "type": "integer",
+        "description": "1 = Distribution <br/>2 = Expiration <br/>3 = Rejection <br/>4 = DocumentOpened <br/>5 = DocumentCompleted <br/>6 = RecipientStateChanged <br/>7 = Redirect <br/>8 = Invitation <br/>9 = Reminder <br/>10 = BouncedDelivery <br/>11 = Cancel <br/>12 = DocumentGroupRejected <br/>"
+      },
+      "CprValidationRequest": {
+        "required": [
+          "name",
+          "email",
+          "groupId"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "groupId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "CreateBccRecipientFromTemplateRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "email": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "attachmentType": {
+            "$ref": "#/components/schemas/AttachmentTypeEnum"
+          }
+        }
+      },
+      "CreateBccRecipientRequest": {
+        "required": [
+          "name",
+          "email"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": "string"
+          },
+          "email": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": "string"
+          },
+          "attachmentType": {
+            "default": 0,
+            "$ref": "#/components/schemas/AttachmentTypeEnum"
+          }
+        }
+      },
+      "CreateCallbackRequest": {
+        "required": [
+          "type"
+        ],
+        "type": "object",
+        "properties": {
+          "url": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Url of the callback to be called. To disable the callback, set to null."
+          },
+          "type": {
+            "$ref": "#/components/schemas/CallbackTypeEnum"
+          }
+        }
+      },
+      "CreateDistributionConfigsRequest": {
+        "type": "object",
+        "properties": {
+          "vismaHrConfig": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/VismaHrConfigRequest"
+              }
+            ]
+          },
+          "imsCaseConfig": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ImsCaseConfigRequest"
+              }
+            ]
+          }
+        }
+      },
+      "CreatedSubAccountModel": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "format": "int32"
+          },
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "fullName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "password": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "CreateFeedbackFormComponentRequest": {
+        "required": [
+          "question"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/FeedbackFormQuestionTypeEnum"
+          },
+          "question": {
+            "maxLength": 4000,
+            "minLength": 0,
+            "type": "string"
+          },
+          "isMandatory": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "CreateFeedbackFormRequest": {
+        "required": [
+          "title",
+          "questions"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": "string"
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateFeedbackFormComponentRequest"
+            }
+          }
+        }
+      },
+      "CreateFileFromTemplateRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "order": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "Files can be sorted inside document group and shown in that order for signer",
+            "format": "int32"
+          },
+          "isSigningRequired": {
+            "type": [
+              "null",
+              "boolean"
+            ],
+            "description": "Value sets whether the document must be signed. If false, document will only be to be approved. Defaults to <b>true</b>."
+          },
+          "fileGroupId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "Id of the files group used to map in stages. Must have value if `id` is null and a new document is used with `fileId`, not from template.",
+            "format": "int32"
+          },
+          "metadata": {
+            "maxLength": 4000,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Metadata, not shown in the UI, but returned in the api. We do not encrypt this data in any way.\nSensitive information should be sent in an encrypted form."
+          },
+          "storageId": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Uploaded file id."
+          }
+        }
+      },
+      "CreateFileGroupFromTemplateRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "Temporary identifier for a file group.\nIf this Id matches a file group in the template, the request values override the template values.\nIf no matching Id exists, a new file group is created.\nThe Id provided in the request is used only for request mapping and is not stored. It will not be available after the signing is created.",
+            "format": "int32"
+          },
+          "name": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": "string",
+            "description": "An arbitrary name for a group."
+          },
+          "order": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "File groups can be sorted in case you need to sign several documents at the same stage. If not set, all will be default to 0 (same order)",
+            "format": "int32"
+          },
+          "dependentFileGroupIds": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            },
+            "description": "IDs of file groups that should be automatically rejected when this group is rejected."
+          }
+        }
+      },
+      "CreateFileGroupRequest": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "The Id provided in the request is used only for request mapping and is not stored. It will not be available after the signing is created.",
+            "format": "int32",
+            "default": 0
+          },
+          "name": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": "string",
+            "description": "An arbitrary name for a group."
+          },
+          "order": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "File groups can be sorted in case you need to sign several documents at the same stage.\nThe provided values will be normalized, f.e if you provide -1, 0, 2, the values will be normalized into 0, 1, 2.",
+            "format": "int32",
+            "default": 0
+          },
+          "dependentFileGroupIds": {
+            "type": "array",
+            "items": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            },
+            "description": "IDs of file groups that should be automatically rejected when this group is rejected."
+          },
+          "externalUrl": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Optional https url of your own flow. When a recipient reaches a stage containing this file group, they are redirected here\n(with `signingId`, `fileGroupId` and `recipientId` appended as query parameters; other query parameters you include are preserved).\nYour server then provides the files for this group with the \"upload file group files\" endpoint and sends the recipient back.\nA file group with a url may be created without files. In the first stage the group is used in, exactly one recipient must be mapped to it."
+          }
+        }
+      },
+      "CreateFileRequest": {
+        "required": [
+          "storageId"
+        ],
+        "type": "object",
+        "properties": {
+          "fileGroupId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "Id of the file group, used to map in stages.",
+            "format": "int32",
+            "default": 0
+          },
+          "order": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "Files can be sorted inside a file group and shown in that order for the recipient.",
+            "format": "int32",
+            "default": 0
+          },
+          "isSigningRequired": {
+            "type": "boolean",
+            "description": "Value sets whether the document must be signed. If false, the document will only need to be approved.",
+            "default": true
+          },
+          "metadata": {
+            "maxLength": 4000,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Metadata, not shown in the UI, but returned in the api. We do not encrypt this data in any way.\nSensitive information should be sent in an encrypted form."
+          },
+          "storageId": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": "string",
+            "description": "Uploaded file id."
+          }
+        }
+      },
+      "CreateFileRequestBase": {
+        "required": [
+          "storageId"
+        ],
+        "type": "object",
+        "properties": {
+          "order": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "Files can be sorted inside a file group and shown in that order for the recipient.",
+            "format": "int32",
+            "default": 0
+          },
+          "isSigningRequired": {
+            "type": "boolean",
+            "description": "Value sets whether the document must be signed. If false, the document will only need to be approved.",
+            "default": true
+          },
+          "metadata": {
+            "maxLength": 4000,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Metadata, not shown in the UI, but returned in the api. We do not encrypt this data in any way.\nSensitive information should be sent in an encrypted form."
+          },
+          "storageId": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": "string",
+            "description": "Uploaded file id."
+          }
+        }
+      },
+      "CreateNotificationOptionsRequest": {
+        "type": "object",
+        "properties": {
+          "displaySenderName": {
+            "type": "boolean",
+            "default": true
+          },
+          "displayAccountName": {
+            "type": "boolean",
+            "default": true
+          },
+          "displayDeadline": {
+            "type": "boolean",
+            "default": true
+          },
+          "displaySenderEmail": {
+            "type": "boolean",
+            "default": true
+          },
+          "displaySenderPhone": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "CreateRecipientFromTemplateRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "Optional identifier of a recipient in the template.\nWhen the Id matches a recipient in the template, the request values override the template values.\nWhen the Id is null or no match is found, a new recipient is created.\nThe Id provided in the request is used only for request mapping and is not stored. It will not be available after the signing is created.",
+            "format": "int32"
+          },
+          "pin": {
+            "maxLength": 12,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Personal identification number of the recipient.\nUsed as an additional way to ensure the correct recipient accesses the signing.\nIf provided and supported by the authentication method, will be matched during authentication."
+          },
+          "vatin": {
+            "maxLength": 12,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "VAT number of a company.\nUsed as an additional way to ensure the correct recipient accesses the signing.\nIf provided and supported by the authentication method will be matched during authentication."
+          },
+          "name": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "email": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "phone": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "streetName": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "buildingNumber": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "buildingFloor": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "door": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "zipCode": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "cityName": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "darAddressId": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "secret": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Secret that must be provided to the recipient. Used for authentication and document encryption after signing."
+          },
+          "metadata": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Metadata, not shown in the UI, but returned in the api. We do not encrypt this data in any way.\nSensitive information should be sent in an encrypted form."
+          },
+          "signingMethod": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "2 = Touch <br/>3 = NorwegianBankId <br/>5 = SwedishBankId <br/>6 = Accept <br/>9 = FTN <br/>10 = Siths <br/>11 = Approve <br/>13 = Freja <br/>14 = Efos <br/>15 = MitId <br/>19 = FrejaOrg <br/>20 = FrejaPlus <br/>21 = MitIdCompany <br/>22 = NordicEId <br/>23 = Samleikin <br/>24 = Audkenni <br/>",
+                "$ref": "#/components/schemas/RequestSigningMethodEnum"
+              }
+            ],
+            "description": "2 = Touch <br/>3 = NorwegianBankId <br/>5 = SwedishBankId <br/>6 = Accept <br/>9 = FTN <br/>10 = Siths <br/>11 = Approve <br/>13 = Freja <br/>14 = Efos <br/>15 = MitId <br/>19 = FrejaOrg <br/>20 = FrejaPlus <br/>21 = MitIdCompany <br/>22 = NordicEId <br/>23 = Samleikin <br/>24 = Audkenni <br/>"
+          },
+          "authenticationMethod": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "0 = None <br/>3 = TwoFactorVerification <br/>4 = Siths <br/>5 = Efos <br/>8 = NorwegianBankId <br/>9 = SwedishBankId <br/>11 = SecretCode <br/>13 = FTN <br/>14 = Freja <br/>18 = MitId <br/>19 = FrejaOrg <br/>20 = FrejaPlus <br/>21 = MitIdCompany <br/>22 = NordicEId <br/>23 = Samleikin <br/>24 = Audkenni <br/>",
+                "$ref": "#/components/schemas/AuthenticationMethodEnum"
+              }
+            ],
+            "description": "0 = None <br/>3 = TwoFactorVerification <br/>4 = Siths <br/>5 = Efos <br/>8 = NorwegianBankId <br/>9 = SwedishBankId <br/>11 = SecretCode <br/>13 = FTN <br/>14 = Freja <br/>18 = MitId <br/>19 = FrejaOrg <br/>20 = FrejaPlus <br/>21 = MitIdCompany <br/>22 = NordicEId <br/>23 = Samleikin <br/>24 = Audkenni <br/>"
+          },
+          "isAuthenticatedOnDownload": {
+            "type": [
+              "null",
+              "boolean"
+            ],
+            "description": "Determines whether the recipient must be authenticated when downloading signed document(s). \nThe authentication method set for the recipient will be used during the authentication process.\nDefaults to the value in the template."
+          },
+          "documentEncryptionType": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "1 = None <br/>2 = Pin <br/>3 = Passcode <br/>4 = SecretCode <br/>",
+                "$ref": "#/components/schemas/DocumentEncryptionEnum"
+              }
+            ],
+            "description": "1 = None <br/>2 = Pin <br/>3 = Passcode <br/>4 = SecretCode <br/>"
+          },
+          "numberOfWitnesses": {
+            "maximum": 4,
+            "minimum": 0,
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "If signing template allows witnesses, you must provide number of witnesses signer must add during signing flow.",
+            "format": "int32",
+            "default": 0
+          },
+          "sendWelcomeNotification": {
+            "type": "boolean",
+            "description": "Should a welcome notification be sent, defaults to <b>true</b>"
+          },
+          "allowApproveAllAttachments": {
+            "type": "boolean"
+          },
+          "recipientGroupId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "distributionType": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "0 = None <br/>1 = MessageWithFiles <br/>2 = MessageWithoutFiles <br/>",
+                "$ref": "#/components/schemas/DistributionTypeEnum"
+              }
+            ],
+            "description": "0 = None <br/>1 = MessageWithFiles <br/>2 = MessageWithoutFiles <br/>"
+          },
+          "distributionMethods": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/RecipientDistributionMethodEnum"
+            },
+            "description": "Distribution methods used to deliver documents to the recipient,\nan empty array means no distribution will be sent. When <b>null</b>, defaults to template values.<br/>1 = Email <br/>5 = EboksPrivate <br/>13 = EboksCompany <br/>14 = Sms <br/>16 = DigitalPostPrivate <br/>17 = DigitalPostCompany <br/>18 = MitDkPrivate <br/>19 = MitDkCompany <br/>20 = Kivra <br/>22 = PhysicalMail <br/>"
+          },
+          "notificationMethods": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/RecipientNotificationMethodEnum"
+            },
+            "description": "Notification methods used to notifications to the recipient,\nan empty array means no distribution will be sent. When <b>null</b>, defaults to template values.<br/>1 = Email <br/>4 = Callback <br/>5 = EboksPrivate <br/>13 = EboksCompany <br/>14 = Sms <br/>16 = DigitalPostPrivate <br/>17 = DigitalPostCompany <br/>18 = MitDkPrivate <br/>19 = MitDkCompany <br/>20 = Kivra <br/>"
+          },
+          "signaturePlacements": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CreateRecipientSignaturePlacementsFromTemplateRequest"
+            },
+            "description": "Determines where in the files additional signature or date fields will be shown."
+          }
+        }
+      },
+      "CreateRecipientGroupFromTemplateRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "Temporary identifier for a recipient group.\nIf this Id matches a recipient group in the template, the request values override the template values.\nIf no matching Id exists, a new recipient group is created.\nThe Id provided in the request is used only for request mapping and is not stored. It will not be available after the signing is created.",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "order": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "CreateRecipientGroupRequest": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "The Id provided in the request is used only for request mapping and is not stored. It will not be available after the signing is created.",
+            "format": "int32",
+            "default": 0
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "CreateRecipientRequest": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "pin": {
+            "maxLength": 12,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Personal identification number of the recipient.\nUsed as an additional way to ensure the correct recipient accesses the signing.\nIf provided and supported by the authentication method, will be matched during authentication."
+          },
+          "vatin": {
+            "maxLength": 12,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "VAT number of a company.\nUsed as an additional way to ensure the correct recipient accesses the signing.\nIf provided and supported by the authentication method will be matched during authentication."
+          },
+          "name": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": "string"
+          },
+          "email": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "phone": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "streetName": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "buildingNumber": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "buildingFloor": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "door": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "zipCode": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "cityName": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "darAddressId": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "secret": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Secret that must be provided to the recipient. Used for authentication and document encryption after signing."
+          },
+          "metadata": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Metadata, not shown in the UI, but returned in the api. We do not encrypt this data in any way.\nSensitive information should be sent in an encrypted form."
+          },
+          "signingMethod": {
+            "default": 2,
+            "$ref": "#/components/schemas/RequestSigningMethodEnum"
+          },
+          "authenticationMethod": {
+            "default": 0,
+            "$ref": "#/components/schemas/AuthenticationMethodEnum"
+          },
+          "isAuthenticatedOnDownload": {
+            "type": "boolean",
+            "description": "Determines whether the recipient must be authenticated when downloading signed document(s).\nThe authentication method set for the recipient will be used during the authentication process.",
+            "default": false
+          },
+          "documentEncryptionType": {
+            "description": "Encryption type to use.<br/>1 = None <br/>2 = Pin <br/>3 = Passcode <br/>4 = SecretCode <br/>",
+            "default": 1,
+            "$ref": "#/components/schemas/DocumentEncryptionEnum"
+          },
+          "numberOfWitnesses": {
+            "maximum": 4,
+            "minimum": 0,
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "Number of witnesses required.",
+            "format": "int32",
+            "default": 0
+          },
+          "sendWelcomeNotification": {
+            "type": "boolean",
+            "description": "Should a welcome notification be sent.",
+            "default": true
+          },
+          "allowApproveAllAttachments": {
+            "type": "boolean",
+            "description": "Is the recipient allowed to approve all attachments at once.",
+            "default": false
+          },
+          "recipientGroupId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "format": "int32",
+            "default": 0
+          },
+          "distributionType": {
+            "description": "Determines what kind of distribution the recipient will receive. Will do nothing if no distribution methods are provided.<br/>1 = MessageWithFiles <br/>2 = MessageWithoutFiles <br/>",
+            "default": 2,
+            "$ref": "#/components/schemas/DistributionMessageTypeEnum"
+          },
+          "distributionMethods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecipientDistributionMethodEnum"
+            },
+            "description": "Distribution methods used to deliver documents to the recipient,\nan empty array means no distribution will be sent.<br/>1 = Email <br/>5 = EboksPrivate <br/>13 = EboksCompany <br/>14 = Sms <br/>16 = DigitalPostPrivate <br/>17 = DigitalPostCompany <br/>18 = MitDkPrivate <br/>19 = MitDkCompany <br/>20 = Kivra <br/>22 = PhysicalMail <br/>"
+          },
+          "notificationMethods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecipientNotificationMethodEnum"
+            },
+            "description": "Notification methods used to notifications to the recipient,\nan empty array means no distribution will be sent.<br/>1 = Email <br/>4 = Callback <br/>5 = EboksPrivate <br/>13 = EboksCompany <br/>14 = Sms <br/>16 = DigitalPostPrivate <br/>17 = DigitalPostCompany <br/>18 = MitDkPrivate <br/>19 = MitDkCompany <br/>20 = Kivra <br/>"
+          },
+          "signaturePlacements": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CreateRecipientSignaturePlacementsRequest"
+            },
+            "description": "Determines where in the files additional signature or date fields will be shown."
+          },
+          "isFeedbackFormEnabled": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "CreateRecipientSignaturePlacementsFromTemplateRequest": {
+        "type": "object",
+        "properties": {
+          "fileId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "FileId to which signature placement will be added. Same Id should match Files.Id property",
+            "format": "int32"
+          },
+          "documentPage": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "Page of a PDF document to which signature placement will be added. Page start at 1.",
+            "format": "int32"
+          },
+          "top": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "description": "Relative distance from top to bottom where to place signature. Value must be between 0 and 1;",
+            "format": "float"
+          },
+          "left": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "description": "Relative distance from left to rightwhere to place signature. Value must be between 0 and 1;",
+            "format": "float"
+          },
+          "width": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "description": "Relative signature length from left to right. Value must be between 0 and 1;",
+            "format": "float"
+          },
+          "height": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "description": "Relative signature length from top to bottom. Value must be between 0 and 1;",
+            "format": "float"
+          },
+          "itemType": {
+            "$ref": "#/components/schemas/SignatureTypeEnum"
+          }
+        }
+      },
+      "CreateRecipientSignaturePlacementsRequest": {
+        "required": [
+          "storageId"
+        ],
+        "type": "object",
+        "properties": {
+          "storageId": {
+            "type": "string",
+            "description": "FileId to which signature placement will be added. Same Id should match Files.StorageId property"
+          },
+          "documentPage": {
+            "maximum": 2147483647,
+            "minimum": 1,
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "Page of a PDF document to which signature placement will be added. Page start at 1.",
+            "format": "int32",
+            "default": 1
+          },
+          "top": {
+            "maximum": 1,
+            "minimum": 0,
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "description": "Relative distance from top to bottom where to place signature. Value must be between 0 and 1;",
+            "format": "float"
+          },
+          "left": {
+            "maximum": 1,
+            "minimum": 0,
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "description": "Relative distance from left to rightwhere to place signature. Value must be between 0 and 1;",
+            "format": "float"
+          },
+          "width": {
+            "maximum": 1,
+            "minimum": 0,
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "description": "Relative signature length from left to right. Value must be between 0 and 1;",
+            "format": "float"
+          },
+          "height": {
+            "maximum": 1,
+            "minimum": 0,
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "description": "Relative signature length from top to bottom. Value must be between 0 and 1;",
+            "format": "float"
+          },
+          "itemType": {
+            "default": 0,
+            "$ref": "#/components/schemas/SignatureTypeEnum"
+          }
+        }
+      },
+      "CreateSecureTransferRequest": {
+        "required": [
+          "files",
+          "recipients"
+        ],
+        "type": "object",
+        "properties": {
+          "expiresAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Signing expiration date, defaults to now + \n14\n days.\nMust be no later than now + \n100\n days.",
+            "format": "date-time"
+          },
+          "referenceNumber": {
+            "maxLength": 36,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "metadata": {
+            "maxLength": 4000,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Metadata, not shown in the UI, but returned in the api. We do not encrypt this data in any way.\nSensitive information should be sent in an encrypted form."
+          },
+          "lastReminderDays": {
+            "maximum": 100,
+            "minimum": 0,
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "Days before expiration, when an extra last reminder will be sent, and all remaining regular notification reminders (defined in `notificationIntervalDays`) will be stopped.<br />\n0 - reminders will be sent until signing expires.<br />\n1 - reminders will stop one day before expiration.<br />\n2 - reminders will stop two days before expiration.<br />\n.. etc.",
+            "format": "int32",
+            "default": 1
+          },
+          "notificationIntervalDays": {
+            "maximum": 100,
+            "minimum": 0,
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "Interval in days notification messages is sent at.<br />\n1 - Notifications are sent every 1 day<br />\n2 - Notification are sent every 2 days<br />\n.. etc",
+            "format": "int32",
+            "default": 7
+          },
+          "additionalRemindersAt": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "language": {
+            "pattern": "^[a-z]{2}$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Language of signing messages and signing portal\nCurrently supported values (\n\"da\", \"en\", \"nb\", \"sv\", \"fi\", \"nl\", \"de\", \"es\", \"fr\", \"lt\", \"pl\"\n)<br />\nDefaults to the language used by the creator."
+          },
+          "senderDetails": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Values for overriding sender information in emails and signing portal. If left null, defaults to account values.",
+                "$ref": "#/components/schemas/CreateSenderDetailsRequest"
+              }
+            ]
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateSftFileRequest"
+            }
+          },
+          "recipients": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateSftRecipientRequest"
+            }
+          },
+          "callbacks": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CreateCallbackRequest"
+            }
+          },
+          "senderComment": {
+            "maxLength": 2000,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "authenticationIntegrationId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "CreateSenderDetailsRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Sender name displayed in communication. If null, defaults to the current users' name."
+          },
+          "companyName": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Company name displayed in communication. If null, defaults to the current account company name."
+          },
+          "email": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Email of the sender displayed in communication. If null, defaults to the current users' email."
+          },
+          "phone": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Phone of the sender displayed in communication. If null, defaults to the current users' phone."
+          }
+        }
+      },
+      "CreateSftFileRequest": {
+        "required": [
+          "storageId"
+        ],
+        "type": "object",
+        "properties": {
+          "metadata": {
+            "maxLength": 4000,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "storageId": {
+            "type": "string"
+          }
+        }
+      },
+      "CreateSftRecipientRequest": {
+        "required": [
+          "name",
+          "authenticationMethod"
+        ],
+        "type": "object",
+        "properties": {
+          "pin": {
+            "maxLength": 12,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Personal identification number of the recipient.\nUsed as an additional way to ensure the correct recipient accesses the signing.\nIf provided and supported by the authentication method, will be matched during authentication."
+          },
+          "vatin": {
+            "maxLength": 12,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "VAT number of a company.\nUsed as an additional way to ensure the correct recipient accesses the signing.\nIf provided and supported by the authentication method will be matched during authentication."
+          },
+          "name": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "email": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "phone": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "streetName": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "buildingNumber": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "buildingFloor": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "door": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "zipCode": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "cityName": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "darAddressId": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "secret": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Secret that must be provided to the recipient. Used for authentication and document encryption after signing."
+          },
+          "metadata": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Metadata, not shown in the UI, but returned in the api. We do not encrypt this data in any way.\nSensitive information should be sent in an encrypted form."
+          },
+          "authenticationMethod": {
+            "default": 0,
+            "$ref": "#/components/schemas/AuthenticationMethodEnum"
+          },
+          "documentEncryptionType": {
+            "default": 1,
+            "$ref": "#/components/schemas/DocumentEncryptionEnum"
+          },
+          "distributionMethods": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/SftDirectDistributionTypeEnum"
+            },
+            "description": "Use only 1 of NotificationMethods/DistributionMethods. Choose DistributionMethods if you want to send files directly to user.<br/>5 = EboksPrivate <br/>13 = EboksCompany <br/>16 = DigitalPostPrivate <br/>17 = DigitalPostCompany <br/>18 = MitDkPrivate <br/>19 = MitDkCompany <br/>20 = Kivra <br/>22 = PhysicalMail <br/>"
+          },
+          "notificationMethods": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/RecipientNotificationMethodEnum"
+            },
+            "description": "Use only 1 of NotificationMethods/DistributionMethods. Choose NotificationMethods if you want to send download link to file to user.<br/>1 = Email <br/>4 = Callback <br/>5 = EboksPrivate <br/>13 = EboksCompany <br/>14 = Sms <br/>16 = DigitalPostPrivate <br/>17 = DigitalPostCompany <br/>18 = MitDkPrivate <br/>19 = MitDkCompany <br/>20 = Kivra <br/>"
+          }
+        }
+      },
+      "CreateSigningFromTemplateRequest": {
+        "type": "object",
+        "properties": {
+          "startsAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Start date of the signing. Can be set to a future time to start signing later, up to \n30\n days. Defaults to current time.",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Signing expiration date, defaults to `startsAt` + `deadline` value set in the template.\nMust be no later than `startsAt` + \n100\n days.",
+            "format": "date-time"
+          },
+          "referenceNumber": {
+            "maxLength": 36,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "A reference number, searchable and shown in Web admin signing list."
+          },
+          "metadata": {
+            "maxLength": 4000,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Metadata, not shown in the UI, but returned in the api. We do not encrypt this data in any way.\nSensitive information should be sent in an encrypted form."
+          },
+          "lastReminderDays": {
+            "maximum": 100,
+            "minimum": 0,
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "Days before expiration, when an extra last reminder will be sent, and all remaining regular notification reminders (defined in `notificationIntervalDays`) will be stopped.<br />\n0 - reminders will be sent until signing expires.<br />\n1 - reminders will stop one day before expiration.<br />\n2 - reminders will stop two days before expiration.<br />\n.. etc.<br />\nIf null, value from the template is used.",
+            "format": "int32"
+          },
+          "notificationIntervalDays": {
+            "maximum": 100,
+            "minimum": 0,
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "Interval in days notification messages is sent at.<br />\n1 - Notifications are sent every 1 day<br />\n2 - Notification are sent every 2 days<br />\n.. etc<br />\nIf null, value from template is used.",
+            "format": "int32"
+          },
+          "additionalRemindersAt": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "Dates when additional reminders will be sent"
+          },
+          "language": {
+            "pattern": "^[a-z]{2}$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Language of signing messages and signing portal. Defaults to value set in the template.\nCurrently supported values (\n\"da\", \"en\", \"nb\", \"sv\", \"fi\", \"nl\", \"de\", \"es\", \"fr\", \"lt\", \"pl\"\n)"
+          },
+          "senderDetails": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Values for overriding sender information in emails and signing portal. If left null, defaults to account values.",
+                "$ref": "#/components/schemas/CreateSenderDetailsRequest"
+              }
+            ]
+          },
+          "files": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CreateFileFromTemplateRequest"
+            },
+            "description": "List of files for signing. Can reference existing template files by Id or specify new files using FileId.\nTemplate file properties can be overridden in the request."
+          },
+          "recipientGroups": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CreateRecipientGroupFromTemplateRequest"
+            }
+          },
+          "fileGroups": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CreateFileGroupFromTemplateRequest"
+            },
+            "description": "File groups where your files are placed at"
+          },
+          "stages": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CreateStageFromTemplateRequest"
+            }
+          },
+          "recipients": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CreateRecipientFromTemplateRequest"
+            }
+          },
+          "bccRecipients": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CreateBccRecipientFromTemplateRequest"
+            }
+          },
+          "callbacks": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CreateCallbackRequest"
+            }
+          },
+          "distributionConfigs": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Required distribution configurations when Visma Hr or VismaHrm are being used on signing template sender distribution panel.",
+                "$ref": "#/components/schemas/CreateDistributionConfigsRequest"
+              }
+            ]
+          },
+          "signWithOneKey": {
+            "type": [
+              "null",
+              "boolean"
+            ],
+            "description": "Sign files using one key per available stage. If signer can see several groups at the same time, all of these groups will be signed using one signature.\nDifferent stages are signed separately\nIf null, value from template is used."
+          }
+        }
+      },
+      "CreateSigningRequest": {
+        "required": [
+          "files",
+          "recipientGroups",
+          "fileGroups",
+          "stages",
+          "recipients"
+        ],
+        "type": "object",
+        "properties": {
+          "startsAt": {
+            "type": "string",
+            "description": "Start date of the signing. Can be set to a future time to start signing later, up to \n30\n days.<br />\nDefaults to current time.",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Signing expiration date. Must be not later than `startsAt` + \n100\n days.<br />\nDefaults to `startsAt` + 14 days",
+            "format": "date-time"
+          },
+          "name": {
+            "maxLength": 100,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Name of the signing. Shown in the Web admin signing list. Optional."
+          },
+          "referenceNumber": {
+            "maxLength": 36,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "A reference number, searchable and shown in the Web admin signing list."
+          },
+          "metadata": {
+            "maxLength": 4000,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Metadata, not shown in the UI, but returned in the api. We do not encrypt this data in any way.\nSensitive information should be sent in an encrypted form."
+          },
+          "lastReminderDays": {
+            "maximum": 100,
+            "minimum": 0,
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "Days before expiration, when an extra last reminder will be sent, and all remaining regular notification reminders (defined in `notificationIntervalDays`) will be stopped.<br />\n0 - reminders will be sent until signing expires.<br />\n1 - reminders will stop one day before expiration.<br />\n2 - reminders will stop two days before expiration.<br />\n.. etc.<br />",
+            "format": "int32",
+            "default": 1
+          },
+          "notificationIntervalDays": {
+            "maximum": 100,
+            "minimum": 0,
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "Interval in days notification messages are sent at.<br />\n1 - Notifications are sent every 1 day.<br />\n2 - Notifications are sent every 2 days.<br />\n... etc.<br />",
+            "format": "int32",
+            "default": 7
+          },
+          "additionalRemindersAt": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "Dates when additional reminders will be sent"
+          },
+          "language": {
+            "pattern": "^[a-z]{2}$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Language of signing messages and signing portal.\nCurrently supported values (\n\"da\", \"en\", \"nb\", \"sv\", \"fi\", \"nl\", \"de\", \"es\", \"fr\", \"lt\", \"pl\"\n)<br />\nDefaults to the language used by the creator."
+          },
+          "senderDetails": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Values for overriding sender information in emails and signing portal. If left null, defaults to account values.",
+                "$ref": "#/components/schemas/CreateSenderDetailsRequest"
+              }
+            ]
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateFileRequest"
+            }
+          },
+          "recipientGroups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateRecipientGroupRequest"
+            }
+          },
+          "fileGroups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateFileGroupRequest"
+            },
+            "description": "File groups where your files are placed at"
+          },
+          "stages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateStageRequest"
+            },
+            "description": "Stages define the signing workflow. Each stage maps file groups to recipient groups.\nIf empty, defaults to a single stage where all file groups are mapped to all recipient groups."
+          },
+          "recipients": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateRecipientRequest"
+            }
+          },
+          "bccRecipients": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CreateBccRecipientRequest"
+            }
+          },
+          "callbacks": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CreateCallbackRequest"
+            },
+            "description": "If not provided, callbacks will be inherited from the creator account."
+          },
+          "distributionConfigs": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Required distribution configurations when Visma Hr or VismaHrm are being used on signing template sender distribution panel.",
+                "$ref": "#/components/schemas/CreateDistributionConfigsRequest"
+              }
+            ]
+          },
+          "signWithOneKey": {
+            "type": "boolean",
+            "description": "Sign files using one key per available stage. If signer can see several groups at the same time, all of these groups will be signed using one signature.\nDifferent stages are signed separately",
+            "default": false
+          },
+          "senderDistributionIntegrations": {
+            "type": "array",
+            "items": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            },
+            "description": "Sender distribution integrations to use."
+          },
+          "authenticationIntegrationId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "Authentication integration to use.",
+            "format": "int32"
+          },
+          "notificationOptions": {
+            "description": "Controls which sender details are shown in notification emails. All options default to true when not provided.",
+            "$ref": "#/components/schemas/CreateNotificationOptionsRequest"
+          },
+          "feedbackForm": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CreateFeedbackFormRequest"
+              }
+            ]
+          }
+        }
+      },
+      "CreateSigningResponse": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "CreateStageFileGroupFromTemplateRequest": {
+        "type": "object",
+        "properties": {
+          "fileGroupId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "format": "int32"
+          },
+          "recipientGroupIds": {
+            "type": "array",
+            "items": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        }
+      },
+      "CreateStageFileGroupRequest": {
+        "required": [
+          "recipientGroupIds"
+        ],
+        "type": "object",
+        "properties": {
+          "fileGroupId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "format": "int32",
+            "default": 0
+          },
+          "recipientGroupIds": {
+            "type": "array",
+            "items": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        }
+      },
+      "CreateStageFromTemplateRequest": {
+        "type": "object",
+        "properties": {
+          "sequenceNumber": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "Defines the order in which this stage should be processed during the signing flow.\nThe sequence number serves as a unique identifier to match stages when merging with a template.\nFor template-based stages, request values will override corresponding template values.\nThe provided values will be normalized, f.e if you provide -1, 0, 2, the values will be normalized into 0, 1, 2.",
+            "format": "int32"
+          },
+          "senderComment": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Message displayed to recipients in the signing portal for this stage.\nFor template-based stages, this value will override any existing template comment."
+          },
+          "fileGroups": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CreateStageFileGroupFromTemplateRequest"
+            },
+            "description": "Defines the mapping between document groups and recipient groups for this stage.\nEach file group specifies which documents should be processed by which recipients.\nWhen used with a template-based stage, these file groups are added to any pre-existing template file groups."
+          }
+        }
+      },
+      "CreateStageRequest": {
+        "required": [
+          "fileGroups"
+        ],
+        "type": "object",
+        "properties": {
+          "sequenceNumber": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "Defines the order in which this stage should be processed during the signing flow.\nThe provided values will be normalized, f.e if you provide -1, 0, 2, the values will be normalized into 0, 1, 2.",
+            "format": "int32",
+            "default": 0
+          },
+          "senderComment": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Message displayed to recipients in the signing portal for this stage."
+          },
+          "fileGroups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateStageFileGroupRequest"
+            },
+            "description": "Defines the mapping between document groups and recipient groups for this stage.\nEach file group specifies which documents should be processed by which recipients."
+          }
+        }
+      },
+      "DetailsFormFileModel": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "Form attachment identifier.",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string",
+            "description": "Form attachment name."
+          }
+        }
+      },
+      "DistributionMessageTypeEnum": {
+        "enum": [
+          1,
+          2
+        ],
+        "type": "integer",
+        "description": "1 = MessageWithFiles <br/>2 = MessageWithoutFiles <br/>",
+        "default": 2
+      },
+      "DistributionTypeEnum": {
+        "enum": [
+          0,
+          1,
+          2
+        ],
+        "type": "integer",
+        "description": "0 = None <br/>1 = MessageWithFiles <br/>2 = MessageWithoutFiles <br/>"
+      },
+      "DocumentEncryptionEnum": {
+        "enum": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "type": "integer",
+        "description": "1 = None <br/>2 = Pin <br/>3 = Passcode <br/>4 = SecretCode <br/>"
+      },
+      "ErrorModel": {
+        "required": [
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "message": {
+            "examples": [
+              "File with storageId: '88c2bb37-33f2-42b4-8570-c4122b97aca1' not found"
+            ],
+            "type": "string"
+          },
+          "parameterName": {
+            "examples": [
+              ""
+            ],
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "FeedbackFormQuestionTypeEnum": {
+        "enum": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "type": "integer",
+        "description": "1 = TextField <br/>2 = TextArea <br/>3 = YesNo <br/>4 = FileUpload <br/>"
+      },
+      "FileDetailsResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "File identifier.",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string",
+            "description": "File name."
+          },
+          "fileGroupId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "File group identifier.",
+            "format": "int32"
+          },
+          "fileGroupName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "File group name."
+          },
+          "isCompleted": {
+            "type": "boolean",
+            "description": "Is the file fully signed, timestamped and ready for end user download. If file does not require signing, always true."
+          },
+          "requireSigning": {
+            "type": "boolean",
+            "description": "If true, then it is file that requires signing."
+          },
+          "metadata": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "FileGroup": {
+        "required": [
+          "fileGroupId",
+          "recipientGroups"
+        ],
+        "type": "object",
+        "properties": {
+          "fileGroupId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "format": "int32"
+          },
+          "recipientGroups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecipientGroupStatus"
+            }
+          }
+        }
+      },
+      "GridStage": {
+        "required": [
+          "sequenceNumber",
+          "fileGroups"
+        ],
+        "type": "object",
+        "properties": {
+          "sequenceNumber": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "format": "int32"
+          },
+          "fileGroups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FileGroup"
+            }
+          }
+        }
+      },
+      "GridStateEnum": {
+        "enum": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          -1
+        ],
+        "type": "integer",
+        "description": "1 = Pending <br/>2 = Started <br/>3 = Completed <br/>4 = Expired <br/>5 = Rejected <br/>-1 = Failed <br/>"
+      },
+      "GroupMemberListResponse": {
+        "type": "object",
+        "properties": {
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GroupMemberResponse"
+            }
+          },
+          "totalCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "Number of groups.",
+            "format": "int32"
+          }
+        }
+      },
+      "GroupMemberResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "Group identifier.",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string",
+            "description": "Group name."
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "Flag showing if group is active or deactivated."
+          },
+          "order": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "Group order in a list",
+            "format": "int32"
+          },
+          "role": {
+            "description": "Group role for current user<br/>1 = Member <br/>2 = GroupViewer <br/>3 = GroupAdministrator <br/>",
+            "$ref": "#/components/schemas/GroupRoleEnum"
+          }
+        }
+      },
+      "GroupRoleEnum": {
+        "enum": [
+          1,
+          2,
+          3
+        ],
+        "type": "integer",
+        "description": "1 = Member <br/>2 = GroupViewer <br/>3 = GroupAdministrator <br/>"
+      },
+      "GroupUserListResponse": {
+        "type": "object",
+        "properties": {
+          "users": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GroupUserResponse"
+            }
+          },
+          "totalCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "Number of users.",
+            "format": "int32"
+          }
+        }
+      },
+      "GroupUserResponse": {
+        "type": "object",
+        "properties": {
+          "groupRole": {
+            "$ref": "#/components/schemas/GroupRoleEnum"
+          },
+          "isExternallyManaged": {
+            "type": "boolean",
+            "description": "Is group and group role assignment managed externally"
+          },
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "User identifier.",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string",
+            "description": "User name."
+          },
+          "email": {
+            "type": "string",
+            "description": "User email."
+          },
+          "role": {
+            "description": "User role.<br/>1 = Standard <br/>2 = Administrator <br/>",
+            "$ref": "#/components/schemas/UserRoleEnum"
+          },
+          "state": {
+            "description": "User state.<br/>1 = Pending <br/>2 = Active <br/>3 = Deactivated <br/>",
+            "$ref": "#/components/schemas/UserStateEnum"
+          }
+        }
+      },
+      "IFormFile": {
+        "type": "string",
+        "format": "binary"
+      },
+      "ImsCaseConfigRequest": {
+        "type": "object",
+        "properties": {
+          "caseId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "InitiateTransferOfControlRequest": {
+        "required": [
+          "transferTokenExchangeCode",
+          "serviceProviderId",
+          "brokerId",
+          "redirectUrl"
+        ],
+        "type": "object",
+        "properties": {
+          "transferTokenExchangeCode": {
+            "type": "string",
+            "description": "The code you get from your broker when initiating the transfer of control."
+          },
+          "serviceProviderId": {
+            "type": "string",
+            "description": "Your service provider id, issued by your broker."
+          },
+          "brokerId": {
+            "type": "string",
+            "description": "The id of your MitId broker."
+          },
+          "redirectUrl": {
+            "type": "string",
+            "description": "The redirect url to which the user will be redirected after completing the form or signing process."
+          }
+        }
+      },
+      "IntegrationResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "format": "int32"
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "type": {
+            "$ref": "#/components/schemas/SenderDistributionMethodEnum"
+          },
+          "isDefault": {
+            "type": "boolean"
+          }
+        }
+      },
+      "IProblemResultResponse": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "examples": [
+              "https://tools.ietf.org/html/rfc9110#section-15.5.1"
+            ],
+            "type": "string",
+            "description": "Type of the problem"
+          },
+          "title": {
+            "examples": [
+              "Request is invalid"
+            ],
+            "type": "string",
+            "description": "Title of the error response."
+          },
+          "status": {
+            "examples": [
+              400
+            ],
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "HTTP status code of the response.",
+            "format": "int32"
+          },
+          "detail": {
+            "examples": [
+              "The request you supplied is invalid, see 'errors' property for details"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Details about the error, what actually is wrong."
+          },
+          "traceId": {
+            "examples": [
+              "52915a85d318d0c4d3c465993b2a9db6"
+            ],
+            "type": "string",
+            "description": "Trace id, if provided to support, might help in investigating the issue."
+          },
+          "errors": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ErrorModel"
+            },
+            "description": "An optional list of errors, for example multiple validation errors."
+          }
+        }
+      },
+      "ProblemResultResponse": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "examples": [
+              "https://tools.ietf.org/html/rfc9110#section-15.5.1"
+            ],
+            "type": "string",
+            "description": "Type of the problem"
+          },
+          "title": {
+            "examples": [
+              "Request is invalid"
+            ],
+            "type": "string",
+            "description": "Title of the error response."
+          },
+          "status": {
+            "examples": [
+              400
+            ],
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "HTTP status code of the response.",
+            "format": "int32"
+          },
+          "detail": {
+            "examples": [
+              "The request you supplied is invalid, see 'errors' property for details"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Details about the error, what actually is wrong."
+          },
+          "traceId": {
+            "examples": [
+              "52915a85d318d0c4d3c465993b2a9db6"
+            ],
+            "type": "string",
+            "description": "Trace id, if provided to support, might help in investigating the issue."
+          },
+          "errors": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "required": [
+                "message"
+              ],
+              "type": "object",
+              "properties": {
+                "message": {
+                  "examples": [
+                    "File with storageId: '88c2bb37-33f2-42b4-8570-c4122b97aca1' not found"
+                  ],
+                  "type": "string"
+                },
+                "parameterName": {
+                  "examples": [
+                    ""
+                  ],
+                  "type": [
+                    "null",
+                    "string"
+                  ]
+                }
+              }
+            },
+            "description": "An optional list of errors, for example multiple validation errors."
+          }
+        }
+      },
+      "RecipientDetailsResponse": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Recipient token. New integrations should avoid relying on this property. Left here only as a way to migrate from old api into this one.",
+            "deprecated": true
+          },
+          "isAnonymous": {
+            "type": "boolean",
+            "description": "Will be set to true when MitID private is being used and MitID user has hidden his profile information (set it to private)."
+          },
+          "url": {
+            "type": "string",
+            "description": "A link to form or signing portal for recipient to process signing, secure transfer or form flow."
+          },
+          "canAddWitnesses": {
+            "type": "boolean",
+            "description": "True if recipient can add any witnessduring signing process."
+          },
+          "canAddAdditionalSigners": {
+            "type": "boolean",
+            "description": "True if recipient is allowed to add additional signers in Signing Portal."
+          },
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "Recipient identifier.",
+            "format": "int32"
+          },
+          "state": {
+            "$ref": "#/components/schemas/RecipientStateEnum"
+          },
+          "name": {
+            "type": "string",
+            "description": "Recipient name."
+          },
+          "nextNotificationAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Next notification date if recipient has Notification method set to anything but None.",
+            "format": "date-time"
+          },
+          "phone": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Recipient phone."
+          },
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Recipient email."
+          },
+          "signingMethod": {
+            "$ref": "#/components/schemas/ResponseSigningMethodEnum"
+          },
+          "authenticationMethod": {
+            "$ref": "#/components/schemas/AuthenticationMethodEnum"
+          },
+          "vatin": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Recipient tax number."
+          },
+          "pin": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Recipient personal identification number."
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Recipient title."
+          },
+          "distributionMethods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecipientDistributionMethodEnum"
+            },
+            "description": "Recipient distribution delivery methods.<br/>1 = Email <br/>5 = EboksPrivate <br/>13 = EboksCompany <br/>14 = Sms <br/>16 = DigitalPostPrivate <br/>17 = DigitalPostCompany <br/>18 = MitDkPrivate <br/>19 = MitDkCompany <br/>20 = Kivra <br/>22 = PhysicalMail <br/>"
+          },
+          "distributionType": {
+            "$ref": "#/components/schemas/DistributionTypeEnum"
+          },
+          "signingId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "Signing id that this recipient belongs to.",
+            "format": "int32"
+          },
+          "feedbackFormEnabled": {
+            "type": "boolean",
+            "description": "True if recipient will see feedback form in Signing Portal."
+          },
+          "documentEncryptionType": {
+            "$ref": "#/components/schemas/DocumentEncryptionEnum"
+          },
+          "numberOfWitnesses": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "Number of witnesses signer must provide in Signing Portal.",
+            "format": "int32"
+          },
+          "notificationMethods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecipientNotificationMethodEnum"
+            },
+            "description": "Recipient notification methods.<br/>1 = Email <br/>4 = Callback <br/>5 = EboksPrivate <br/>13 = EboksCompany <br/>14 = Sms <br/>16 = DigitalPostPrivate <br/>17 = DigitalPostCompany <br/>18 = MitDkPrivate <br/>19 = MitDkCompany <br/>20 = Kivra <br/>"
+          },
+          "metadata": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Recipient metadata."
+          },
+          "recipientGroupName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Recipient group name."
+          },
+          "streetName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Recipient street name (used for e-Boks+ postal address)."
+          },
+          "buildingNumber": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Recipient building number (used for e-Boks+ postal address)."
+          },
+          "buildingFloor": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Recipient building floor (used for e-Boks+ postal address)."
+          },
+          "door": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Recipient door/side (used for e-Boks+ postal address)."
+          },
+          "zipCode": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Recipient zip code (used for e-Boks+ postal address)."
+          },
+          "cityName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Recipient city name (used for e-Boks+ postal address)."
+          }
+        }
+      },
+      "RecipientDistributionMethodEnum": {
+        "enum": [
+          1,
+          5,
+          13,
+          14,
+          16,
+          17,
+          18,
+          19,
+          20,
+          22
+        ],
+        "type": "integer",
+        "description": "1 = Email <br/>5 = EboksPrivate <br/>13 = EboksCompany <br/>14 = Sms <br/>16 = DigitalPostPrivate <br/>17 = DigitalPostCompany <br/>18 = MitDkPrivate <br/>19 = MitDkCompany <br/>20 = Kivra <br/>22 = PhysicalMail <br/>"
+      },
+      "RecipientGroupStatus": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/GridStateEnum"
+          },
+          "recipients": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecipientStatus"
+            }
+          }
+        }
+      },
+      "RecipientNotificationMethodEnum": {
+        "enum": [
+          1,
+          4,
+          5,
+          13,
+          14,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "type": "integer",
+        "description": "1 = Email <br/>4 = Callback <br/>5 = EboksPrivate <br/>13 = EboksCompany <br/>14 = Sms <br/>16 = DigitalPostPrivate <br/>17 = DigitalPostCompany <br/>18 = MitDkPrivate <br/>19 = MitDkCompany <br/>20 = Kivra <br/>"
+      },
+      "RecipientState": {
+        "enum": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          -1
+        ],
+        "type": "integer",
+        "description": "1 = Created <br/>2 = Pending <br/>3 = Started <br/>4 = Signed <br/>5 = ReadyForDistribution <br/>6 = Completed <br/>7 = Expired <br/>8 = Canceled <br/>9 = DataCollecting <br/>10 = Rejected <br/>11 = Initiating <br/>12 = InitiatingPending <br/>13 = WaitingForWitnesses <br/>-1 = Failed <br/>"
+      },
+      "RecipientStateEnum": {
+        "enum": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          13,
+          -1
+        ],
+        "type": "integer",
+        "description": "1 = Created <br/>2 = Pending <br/>3 = Started <br/>4 = Signed <br/>5 = ReadyForDistribution <br/>6 = Completed <br/>7 = Expired <br/>8 = Canceled <br/>9 = DataCollecting <br/>10 = Rejected <br/>13 = WaitingForWitnesses <br/>-1 = Failed <br/>"
+      },
+      "RecipientStatus": {
+        "required": [
+          "state",
+          "name",
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "state": {
+            "$ref": "#/components/schemas/RecipientState"
+          },
+          "name": {
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ReferenceNumberModel": {
+        "type": "object",
+        "properties": {
+          "regexFormat": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Regex format to validate the reference number."
+          },
+          "errorMessage": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Error message displayed to user if validation fails."
+          },
+          "isRequired": {
+            "type": "boolean"
+          }
+        }
+      },
+      "RequestSigningMethodEnum": {
+        "enum": [
+          2,
+          3,
+          5,
+          6,
+          9,
+          10,
+          11,
+          13,
+          14,
+          15,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24
+        ],
+        "type": "integer",
+        "description": "2 = Touch <br/>3 = NorwegianBankId <br/>5 = SwedishBankId <br/>6 = Accept <br/>9 = FTN <br/>10 = Siths <br/>11 = Approve <br/>13 = Freja <br/>14 = Efos <br/>15 = MitId <br/>19 = FrejaOrg <br/>20 = FrejaPlus <br/>21 = MitIdCompany <br/>22 = NordicEId <br/>23 = Samleikin <br/>24 = Audkenni <br/>"
+      },
+      "ResponseSigningMethodEnum": {
+        "enum": [
+          0,
+          2,
+          3,
+          5,
+          6,
+          9,
+          10,
+          11,
+          13,
+          14,
+          15,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24
+        ],
+        "type": "integer",
+        "description": "0 = None <br/>2 = Touch <br/>3 = NorwegianBankId <br/>5 = SwedishBankId <br/>6 = Accept <br/>9 = FTN <br/>10 = Siths <br/>11 = Approve <br/>13 = Freja <br/>14 = Efos <br/>15 = MitId <br/>19 = FrejaOrg <br/>20 = FrejaPlus <br/>21 = MitIdCompany <br/>22 = NordicEId <br/>23 = Samleikin <br/>24 = Audkenni <br/>"
+      },
+      "SenderDetailsResponse": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "companyName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "phone": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SenderDistributionMethodEnum": {
+        "enum": [
+          1,
+          6,
+          7,
+          8,
+          10,
+          13,
+          15,
+          17,
+          19,
+          20,
+          21
+        ],
+        "type": "integer",
+        "description": "1 = CreatorEmail <br/>6 = GoogleDrive <br/>7 = Sftp <br/>8 = CommonEmail <br/>10 = VismaHr <br/>13 = EboksCompany <br/>15 = MicroWeb <br/>17 = DigitalPostCompany <br/>19 = MitDkCompany <br/>20 = Kivra <br/>21 = ImsCase <br/>"
+      },
+      "SftDirectDistributionTypeEnum": {
+        "enum": [
+          5,
+          13,
+          16,
+          17,
+          18,
+          19,
+          20,
+          22
+        ],
+        "type": "integer",
+        "description": "5 = EboksPrivate <br/>13 = EboksCompany <br/>16 = DigitalPostPrivate <br/>17 = DigitalPostCompany <br/>18 = MitDkPrivate <br/>19 = MitDkCompany <br/>20 = Kivra <br/>22 = PhysicalMail <br/>"
+      },
+      "SignatureTypeEnum": {
+        "enum": [
+          0,
+          1
+        ],
+        "type": "integer",
+        "description": "0 = Signature <br/>1 = Date <br/>"
+      },
+      "SigningDetailsResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "format": "int32"
+          },
+          "token": {
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/SigningStateEnum"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "senderDistributionMethods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SenderDistributionMethodEnum"
+            },
+            "description": "1 = CreatorEmail <br/>6 = GoogleDrive <br/>7 = Sftp <br/>8 = CommonEmail <br/>10 = VismaHr <br/>13 = EboksCompany <br/>15 = MicroWeb <br/>17 = DigitalPostCompany <br/>19 = MitDkCompany <br/>20 = Kivra <br/>21 = ImsCase <br/>"
+          },
+          "completedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Signing completion date, <b>null</b> until signing is completed.",
+            "format": "date-time"
+          },
+          "referenceNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "referenceNumberValidation": {
+            "$ref": "#/components/schemas/ReferenceNumberModel"
+          },
+          "notificationInterval": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "format": "int32"
+          },
+          "lastReminder": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "format": "int32"
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "metadata": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "senderDetails": {
+            "description": "Sender details displayed in notifications.",
+            "$ref": "#/components/schemas/SenderDetailsResponse"
+          },
+          "templateName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Name of the template used to create the signing.\nCreated signings do not hold reference to the template.\nIf the template name is updated after signing creation, the changes will not be visible here."
+          },
+          "creatorName": {
+            "type": "string",
+            "description": "The name of the user that created the signing"
+          },
+          "creatorEmail": {
+            "type": "string",
+            "description": "The email of the user that created the signing"
+          }
+        }
+      },
+      "SigningFlowResponse": {
+        "type": "object",
+        "properties": {
+          "fileGroups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SigningTemplateDocumentGroupModel"
+            }
+          },
+          "stages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GridStage"
+            }
+          }
+        }
+      },
+      "SigningListItemRecipientModel": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "SigningListItemResponse": {
+        "required": [
+          "token",
+          "recipients"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "format": "int32"
+          },
+          "token": {
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/SigningStateEnum"
+          },
+          "referenceNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "groupName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "templateName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "completedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "isArchived": {
+            "type": "boolean"
+          },
+          "metadata": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "recipients": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SigningListItemRecipientModel"
+            }
+          }
+        }
+      },
+      "SigningRecipientItemResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "format": "int32"
+          },
+          "token": {
+            "type": "string",
+            "description": "Recipient token. New integrations should avoid relying on this property. Left here only as a way to migrate from old api into this one.",
+            "format": "uuid",
+            "deprecated": true
+          },
+          "name": {
+            "type": "string"
+          },
+          "metadata": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SigningRejectionResponse": {
+        "type": "object",
+        "properties": {
+          "recipientId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "Recipient identifier of the signer who has rejected file.",
+            "format": "int32"
+          },
+          "fileGroupId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "File group identifier which was rejected.",
+            "format": "int32"
+          },
+          "comment": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Recipients provided reason for rejecting file."
+          }
+        }
+      },
+      "SigningStateEnum": {
+        "enum": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          -1
+        ],
+        "type": "integer",
+        "description": "1 = Created <br/>2 = Started <br/>3 = Completed <br/>4 = Expired <br/>5 = Cancelled <br/>6 = CampaignStarted <br/>7 = Rejected <br/>-1 = Failed <br/>"
+      },
+      "SigningTemplateBccRecipientResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "Recipient of copy identifier.",
+            "format": "int32"
+          },
+          "email": {
+            "type": "string",
+            "description": "Recipient of copy email."
+          },
+          "name": {
+            "type": "string",
+            "description": "Recipient of copy name."
+          },
+          "attachmentType": {
+            "description": "A method describing how recipient of copy should get a receipt after process finished.<br/>0 = NoDocuments <br/>1 = AttachDocuments <br/>2 = DownloadLink <br/>",
+            "$ref": "#/components/schemas/AttachmentTypeEnum"
+          }
+        }
+      },
+      "SigningTemplateCallbackResponse": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Callback url."
+          },
+          "inheritFromAccount": {
+            "type": "boolean",
+            "description": "Shows if callback is using account callback, template does not override URL."
+          },
+          "isEnabled": {
+            "type": "boolean",
+            "description": "Shows if callback is enabled or disabled on template Disabling calback in template disabled account callback, but it is possible to override this callback through API create signing request."
+          },
+          "type": {
+            "description": "Callback type.<br/>1 = Distribution <br/>2 = Expiration <br/>3 = Rejection <br/>4 = DocumentOpened <br/>5 = DocumentCompleted <br/>6 = RecipientStateChanged <br/>7 = Redirect <br/>8 = Invitation <br/>9 = Reminder <br/>10 = BouncedDelivery <br/>11 = Cancel <br/>12 = DocumentGroupRejected <br/>",
+            "$ref": "#/components/schemas/CallbackTypeEnum"
+          }
+        }
+      },
+      "SigningTemplateDocumentGroupModel": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "order": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "format": "int32"
+          },
+          "externalUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "dependentDocumentGroupIds": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        }
+      },
+      "SigningTemplateFileGroupResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "File group identifier.",
+            "format": "int32"
+          },
+          "order": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "File group sequence number.",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string",
+            "description": "File group name."
+          }
+        }
+      },
+      "SigningTemplateFileResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "Id of the file,",
+            "format": "int32"
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "File name."
+          },
+          "isSigningRequired": {
+            "type": [
+              "null",
+              "boolean"
+            ],
+            "description": "If true, document will have to be signed, if false, document will wil have to be approved. Defaults to <b>true</b>."
+          },
+          "fileGroupId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "Id of the files group.",
+            "format": "int32"
+          },
+          "order": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "Files can be sorted inside document group and shown in that order for signer",
+            "format": "int32"
+          }
+        }
+      },
+      "SigningTemplateRecipientDefaultSettingsResponse": {
+        "type": "object",
+        "properties": {
+          "notificationMethods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecipientNotificationMethodEnum"
+            },
+            "description": "Default list of recipient notification methods on signing template.<br/>1 = Email <br/>4 = Callback <br/>5 = EboksPrivate <br/>13 = EboksCompany <br/>14 = Sms <br/>16 = DigitalPostPrivate <br/>17 = DigitalPostCompany <br/>18 = MitDkPrivate <br/>19 = MitDkCompany <br/>20 = Kivra <br/>"
+          },
+          "signingMethod": {
+            "description": "Default recipient signing method on signing template.<br/>0 = None <br/>2 = Touch <br/>3 = NorwegianBankId <br/>5 = SwedishBankId <br/>6 = Accept <br/>9 = FTN <br/>10 = Siths <br/>11 = Approve <br/>13 = Freja <br/>14 = Efos <br/>15 = MitId <br/>19 = FrejaOrg <br/>20 = FrejaPlus <br/>21 = MitIdCompany <br/>22 = NordicEId <br/>23 = Samleikin <br/>24 = Audkenni <br/>",
+            "$ref": "#/components/schemas/ResponseSigningMethodEnum"
+          },
+          "documentEncryption": {
+            "description": "Default recipient receipt documents password protection method on signing template.<br/>1 = None <br/>2 = Pin <br/>3 = Passcode <br/>4 = SecretCode <br/>",
+            "$ref": "#/components/schemas/DocumentEncryptionEnum"
+          },
+          "distributionType": {
+            "description": "Default recipient receipt documents distribution type.<br/>0 = None <br/>1 = MessageWithFiles <br/>2 = MessageWithoutFiles <br/>",
+            "$ref": "#/components/schemas/DistributionTypeEnum"
+          },
+          "authenticationMethod": {
+            "description": "Default recipient authentication method on signing template.<br/>0 = None <br/>3 = TwoFactorVerification <br/>4 = Siths <br/>5 = Efos <br/>8 = NorwegianBankId <br/>9 = SwedishBankId <br/>11 = SecretCode <br/>13 = FTN <br/>14 = Freja <br/>18 = MitId <br/>19 = FrejaOrg <br/>20 = FrejaPlus <br/>21 = MitIdCompany <br/>22 = NordicEId <br/>23 = Samleikin <br/>24 = Audkenni <br/>",
+            "$ref": "#/components/schemas/AuthenticationMethodEnum"
+          },
+          "distributionMethods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecipientDistributionMethodEnum"
+            },
+            "description": "Default list of recipient documents distribution methods on signing template.<br/>1 = Email <br/>5 = EboksPrivate <br/>13 = EboksCompany <br/>14 = Sms <br/>16 = DigitalPostPrivate <br/>17 = DigitalPostCompany <br/>18 = MitDkPrivate <br/>19 = MitDkCompany <br/>20 = Kivra <br/>22 = PhysicalMail <br/>"
+          },
+          "allowApproveAllAttachments": {
+            "type": "boolean",
+            "description": "Default recipient approve all attachments at once value. If true, indicates  that recipient is allowed to approve all attachments at once in Signing Portal enabled."
+          }
+        }
+      },
+      "SigningTemplateRecipientGroupResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "Recipient group identifier.",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string",
+            "description": "Recipient group name."
+          },
+          "order": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "Recipient group sequence number.",
+            "format": "int32"
+          },
+          "defaultSigningMethod": {
+            "description": "Recipient group signing method.<br/>0 = None <br/>2 = Touch <br/>3 = NorwegianBankId <br/>5 = SwedishBankId <br/>6 = Accept <br/>9 = FTN <br/>10 = Siths <br/>11 = Approve <br/>13 = Freja <br/>14 = Efos <br/>15 = MitId <br/>19 = FrejaOrg <br/>20 = FrejaPlus <br/>21 = MitIdCompany <br/>22 = NordicEId <br/>23 = Samleikin <br/>24 = Audkenni <br/>",
+            "$ref": "#/components/schemas/ResponseSigningMethodEnum"
+          },
+          "defaultAuthenticationMethod": {
+            "description": "Recipient group authentication method.<br/>0 = None <br/>3 = TwoFactorVerification <br/>4 = Siths <br/>5 = Efos <br/>8 = NorwegianBankId <br/>9 = SwedishBankId <br/>11 = SecretCode <br/>13 = FTN <br/>14 = Freja <br/>18 = MitId <br/>19 = FrejaOrg <br/>20 = FrejaPlus <br/>21 = MitIdCompany <br/>22 = NordicEId <br/>23 = Samleikin <br/>24 = Audkenni <br/>",
+            "$ref": "#/components/schemas/AuthenticationMethodEnum"
+          }
+        }
+      },
+      "SigningTemplateRecipientResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "Recipient identifier.",
+            "format": "int32"
+          },
+          "email": {
+            "type": "string",
+            "description": "Recipient email"
+          },
+          "name": {
+            "type": "string",
+            "description": "Recipient name."
+          },
+          "phone": {
+            "type": "string",
+            "description": "Recipient phone."
+          },
+          "vatin": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "VAT number of a company.\nUsed as an additional way to ensure the correct recipient accesses the signing.\nIf provided and supported by the authentication method will be matched during authentication."
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Recipient title."
+          },
+          "signingMethod": {
+            "description": "Recipient signing method.<br/>0 = None <br/>2 = Touch <br/>3 = NorwegianBankId <br/>5 = SwedishBankId <br/>6 = Accept <br/>9 = FTN <br/>10 = Siths <br/>11 = Approve <br/>13 = Freja <br/>14 = Efos <br/>15 = MitId <br/>19 = FrejaOrg <br/>20 = FrejaPlus <br/>21 = MitIdCompany <br/>22 = NordicEId <br/>23 = Samleikin <br/>24 = Audkenni <br/>",
+            "$ref": "#/components/schemas/ResponseSigningMethodEnum"
+          },
+          "authenticationMethod": {
+            "description": "Recipient authentication method.<br/>0 = None <br/>3 = TwoFactorVerification <br/>4 = Siths <br/>5 = Efos <br/>8 = NorwegianBankId <br/>9 = SwedishBankId <br/>11 = SecretCode <br/>13 = FTN <br/>14 = Freja <br/>18 = MitId <br/>19 = FrejaOrg <br/>20 = FrejaPlus <br/>21 = MitIdCompany <br/>22 = NordicEId <br/>23 = Samleikin <br/>24 = Audkenni <br/>",
+            "$ref": "#/components/schemas/AuthenticationMethodEnum"
+          },
+          "isAuthenticatedOnDownload": {
+            "type": "boolean",
+            "description": "Determines whether the recipient must be authenticated when downloading signed document(s). \nThe authentication method set for the recipient will be used during the authentication process.\nDefaults to the value in the template."
+          },
+          "documentEncryptionType": {
+            "description": "Recipient receipt documents password protection method.<br/>1 = None <br/>2 = Pin <br/>3 = Passcode <br/>4 = SecretCode <br/>",
+            "$ref": "#/components/schemas/DocumentEncryptionEnum"
+          },
+          "numberOfWitnesses": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "Number of witnesses that recipient must provide during signing process.",
+            "format": "int32"
+          },
+          "allowApproveAllAttachments": {
+            "type": "boolean",
+            "description": "If true, recipient is allowed to approve all non-signed documents by clicking one button, no need to approve them one by one."
+          },
+          "recipientGroupId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "Recipient group identifier.",
+            "format": "int32"
+          },
+          "distributionType": {
+            "description": "Recipeint receipt method showing if recipeint will get documents or not.<br/>0 = None <br/>1 = MessageWithFiles <br/>2 = MessageWithoutFiles <br/>",
+            "$ref": "#/components/schemas/DistributionTypeEnum"
+          },
+          "distributionMethods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecipientDistributionMethodEnum"
+            },
+            "description": "Distribution methods used to deliver documents to the recipient,\nan empty array means no distribution will be sent. When <b>null</b>, defaults to template values.<br/>1 = Email <br/>5 = EboksPrivate <br/>13 = EboksCompany <br/>14 = Sms <br/>16 = DigitalPostPrivate <br/>17 = DigitalPostCompany <br/>18 = MitDkPrivate <br/>19 = MitDkCompany <br/>20 = Kivra <br/>22 = PhysicalMail <br/>"
+          },
+          "notificationMethods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecipientNotificationMethodEnum"
+            },
+            "description": "Notification methods used to notifications to the recipient,\nan empty array means no distribution will be sent. When <b>null</b>, defaults to template values.<br/>1 = Email <br/>4 = Callback <br/>5 = EboksPrivate <br/>13 = EboksCompany <br/>14 = Sms <br/>16 = DigitalPostPrivate <br/>17 = DigitalPostCompany <br/>18 = MitDkPrivate <br/>19 = MitDkCompany <br/>20 = Kivra <br/>"
+          }
+        }
+      },
+      "SigningTemplateResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "Signing template identifier.",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string",
+            "description": "Signing template name."
+          },
+          "order": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "Signing template order, used for sorting templates.",
+            "format": "int32"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "Signing template last update timestamp.",
+            "format": "date-time"
+          },
+          "durationDays": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "Default process duration in days.",
+            "format": "int32"
+          },
+          "notificationIntervalDays": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "Default interval between reminder notifications.",
+            "format": "int32"
+          },
+          "lastReminderDays": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "Default amount of days for the last notification before process expires.",
+            "format": "int32"
+          },
+          "canPlaceSignature": {
+            "type": "boolean",
+            "description": "Is setting a signature placement allowed during process creation."
+          },
+          "signWithOneKey": {
+            "type": "boolean",
+            "description": "If true signer will have to sign all files using one digital key, instead of signing each file one by one."
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SigningTemplateFileResponse"
+            },
+            "description": "List of files in template."
+          },
+          "recipientGroups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SigningTemplateRecipientGroupResponse"
+            },
+            "description": "List of recipient groups in template."
+          },
+          "fileGroups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SigningTemplateFileGroupResponse"
+            },
+            "description": "File groups where your files are placed at"
+          },
+          "stages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SigningTemplateStageResponse"
+            },
+            "description": "List of stages in template."
+          },
+          "recipients": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SigningTemplateRecipientResponse"
+            },
+            "description": "List of recipients in template."
+          },
+          "bccRecipients": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SigningTemplateBccRecipientResponse"
+            },
+            "description": "List of recipients of copy in template."
+          },
+          "callbacks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SigningTemplateCallbackResponse"
+            },
+            "description": "List of callbacks in template."
+          },
+          "recipientDefaultSettings": {
+            "$ref": "#/components/schemas/SigningTemplateRecipientDefaultSettingsResponse"
+          }
+        }
+      },
+      "SigningTemplatesItemResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "Signing template identifier.",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string",
+            "description": "Signing template name."
+          },
+          "order": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "Signing template order, used for sorting templates.",
+            "format": "int32"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "Signing template last update timestamp.",
+            "format": "date-time"
+          }
+        }
+      },
+      "SigningTemplatesResponse": {
+        "type": "object",
+        "properties": {
+          "totalCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "Number of signing templates in a group.",
+            "format": "int32"
+          },
+          "signingTemplates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SigningTemplatesItemResponse"
+            }
+          }
+        }
+      },
+      "SigningTemplateStageFileGroupResponse": {
+        "type": "object",
+        "properties": {
+          "fileGroupId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "Stage file group identifier.",
+            "format": "int32"
+          },
+          "recipientGroupIds": {
+            "type": "array",
+            "items": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            },
+            "description": "Stage file group recipient group ids."
+          }
+        }
+      },
+      "SigningTemplateStageResponse": {
+        "type": "object",
+        "properties": {
+          "sequenceNumber": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "description": "Signing template stage sequence number.",
+            "format": "int32"
+          },
+          "senderComment": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Signing template stage note which is shown for recipient in Signing Portal."
+          },
+          "fileGroups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SigningTemplateStageFileGroupResponse"
+            },
+            "description": "Signing template file groups."
+          }
+        }
+      },
+      "SubAccountCreateRequest": {
+        "required": [
+          "fullName",
+          "email",
+          "language"
+        ],
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 255,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "email": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": "string"
+          },
+          "phone": {
+            "maxLength": 50,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Number must use '+' prefix with country code, have the correct digit length, and match the dialing pattern for the identified region.\nInternational prefix '00' is not supported."
+          },
+          "companyName": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sendWelcomeEmail": {
+            "type": "boolean"
+          },
+          "language": {
+            "$ref": "#/components/schemas/AccountLanguageEnum"
+          }
+        }
+      },
+      "SubAccountModel": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "format": "int32"
+          },
+          "companyName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "state": {
+            "$ref": "#/components/schemas/AccountStateEnum"
+          },
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "canLoginFromMainAccount": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "SubAccountsListModel": {
+        "type": "object",
+        "properties": {
+          "subAccounts": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/SubAccountModel"
+            }
+          },
+          "totalCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "UpdateRecipientRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "maxLength": 255,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "name": {
+            "maxLength": 255,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "phone": {
+            "pattern": "^\\s*\\+?\\s*([0-9][\\s-]*){9,}$",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "pin": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "vatin": {
+            "maxLength": 8,
+            "pattern": "\\d+",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "secretCode": {
+            "maxLength": 255,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "maxLength": 255,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "signingMethod": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "0 = None <br/>2 = Touch <br/>3 = NorwegianBankId <br/>5 = SwedishBankId <br/>6 = Accept <br/>9 = FTN <br/>10 = Siths <br/>11 = Approve <br/>13 = Freja <br/>14 = Efos <br/>15 = MitId <br/>19 = FrejaOrg <br/>20 = FrejaPlus <br/>21 = MitIdCompany <br/>22 = NordicEId <br/>23 = Samleikin <br/>24 = Audkenni <br/>",
+                "$ref": "#/components/schemas/ResponseSigningMethodEnum"
+              }
+            ],
+            "description": "0 = None <br/>2 = Touch <br/>3 = NorwegianBankId <br/>5 = SwedishBankId <br/>6 = Accept <br/>9 = FTN <br/>10 = Siths <br/>11 = Approve <br/>13 = Freja <br/>14 = Efos <br/>15 = MitId <br/>19 = FrejaOrg <br/>20 = FrejaPlus <br/>21 = MitIdCompany <br/>22 = NordicEId <br/>23 = Samleikin <br/>24 = Audkenni <br/>"
+          },
+          "authenticationMethod": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "0 = None <br/>3 = TwoFactorVerification <br/>4 = Siths <br/>5 = Efos <br/>8 = NorwegianBankId <br/>9 = SwedishBankId <br/>11 = SecretCode <br/>13 = FTN <br/>14 = Freja <br/>18 = MitId <br/>19 = FrejaOrg <br/>20 = FrejaPlus <br/>21 = MitIdCompany <br/>22 = NordicEId <br/>23 = Samleikin <br/>24 = Audkenni <br/>",
+                "$ref": "#/components/schemas/AuthenticationMethodEnum"
+              }
+            ],
+            "description": "0 = None <br/>3 = TwoFactorVerification <br/>4 = Siths <br/>5 = Efos <br/>8 = NorwegianBankId <br/>9 = SwedishBankId <br/>11 = SecretCode <br/>13 = FTN <br/>14 = Freja <br/>18 = MitId <br/>19 = FrejaOrg <br/>20 = FrejaPlus <br/>21 = MitIdCompany <br/>22 = NordicEId <br/>23 = Samleikin <br/>24 = Audkenni <br/>"
+          },
+          "distributionMethods": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/RecipientDistributionMethodEnum"
+            },
+            "description": "1 = Email <br/>5 = EboksPrivate <br/>13 = EboksCompany <br/>14 = Sms <br/>16 = DigitalPostPrivate <br/>17 = DigitalPostCompany <br/>18 = MitDkPrivate <br/>19 = MitDkCompany <br/>20 = Kivra <br/>22 = PhysicalMail <br/>"
+          }
+        }
+      },
+      "UpdateRecipientResponse": {
+        "type": "object",
+        "properties": {
+          "isNotificationSent": {
+            "type": "boolean"
+          }
+        }
+      },
+      "UpdateSigningRequest": {
+        "type": "object",
+        "properties": {
+          "referenceNumber": {
+            "maxLength": 36,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "A reference number, searchable and shown in Web admin signing list."
+          },
+          "expiresAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Signing expiration date.\nMust be no later than \n100\n days from now.",
+            "format": "date-time"
+          },
+          "note": {
+            "maxLength": 255,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "notificationInterval": {
+            "maximum": 100,
+            "minimum": 0,
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "Interval in days notification messages is sent at.<br />\n1 - Notifications are sent every 1 day<br />\n2 - Notification are sent every 2 days<br />\n.. etc<br />",
+            "format": "int32"
+          },
+          "lastReminder": {
+            "maximum": 100,
+            "minimum": 0,
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "Days before expiration, when an extra last reminder will be sent, and all remaining regular notification reminders (defined in `notificationIntervalDays`) will be stopped.<br />\n0 - reminders will be sent until signing expires.<br />\n1 - reminders will stop one day before expiration.<br />\n2 - reminders will stop two days before expiration.<br />\n.. etc.<br />",
+            "format": "int32"
+          }
+        }
+      },
+      "UploadFileGroupFilesRequest": {
+        "required": [
+          "files"
+        ],
+        "type": "object",
+        "properties": {
+          "files": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateFileRequestBase"
+            }
+          }
+        }
+      },
+      "UploadFileGroupFilesResponse": {
+        "required": [
+          "returnUrl"
+        ],
+        "type": "object",
+        "properties": {
+          "returnUrl": {
+            "type": "string"
+          }
+        }
+      },
+      "UploadFileResponse": {
+        "type": "object",
+        "properties": {
+          "storageId": {
+            "type": "string",
+            "description": "A temporary id used for linking in other requests. Single use will not be available after <b>successful</b> usage."
+          },
+          "name": {
+            "type": "string"
+          },
+          "contentType": {
+            "type": "string"
+          }
+        }
+      },
+      "UserRoleEnum": {
+        "enum": [
+          1,
+          2
+        ],
+        "type": "integer",
+        "description": "1 = Standard <br/>2 = Administrator <br/>"
+      },
+      "UserSortPropertyEnum": {
+        "enum": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "type": "integer",
+        "description": "1 = Email <br/>2 = Name <br/>3 = Role <br/>4 = State <br/>"
+      },
+      "UserStateEnum": {
+        "enum": [
+          1,
+          2,
+          3
+        ],
+        "type": "integer",
+        "description": "1 = Pending <br/>2 = Active <br/>3 = Deactivated <br/>"
+      },
+      "VismaHrConfigRequest": {
+        "type": "object",
+        "properties": {
+          "employeeNumber": {
+            "maxLength": 15,
+            "pattern": "\\d+",
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "description": "User token authentication scheme",
+        "scheme": "bearer"
+      }
+    }
+  },
+  "security": [
+    {
+      "bearer": [ ]
+    }
+  ],
+  "tags": [
+    {
+      "name": "Groups"
+    },
+    {
+      "name": "Signing templates"
+    },
+    {
+      "name": "Users"
+    },
+    {
+      "name": "Signings"
+    },
+    {
+      "name": "Secure file transfers"
+    },
+    {
+      "name": "File group files"
+    },
+    {
+      "name": "Signing files"
+    },
+    {
+      "name": "Form files"
+    },
+    {
+      "name": "Recipients"
+    },
+    {
+      "name": "Uploads"
+    },
+    {
+      "name": "Cpr validation"
+    },
+    {
+      "name": "Integrations"
+    },
+    {
+      "name": "Subaccounts"
+    },
+    {
+      "name": "Methods"
+    },
+    {
+      "name": "Transfer of control",
+      "description": "Transfer of control allows users to re-use their existing Mit ID session during the signing process. The endpoints below are used to initiate the process and hand off the user to Addo.",
+      "externalDocs": {
+        "description": "You can learn about the full flow here.",
+        "url": "/api/docs/transfer-of-control"
+      }
+    }
+  ]
+}

@@ -20,11 +20,12 @@ class AddoRuntimeTest {
 				sleep(10 * 1000L);
 			} catch (InterruptedException ignored) {
 			}
-			status = service.checkSigning(signing.getToken());
+			status = service.checkSigning(signing.getId());
 		}
 		
 		if (status.get()) {
-			System.out.println("Signature: " + service.getSignature(signing.getToken()).getSignature());
+			Signature signature = service.getSignature(signing.getId());
+			System.out.println("Signature: " + signature.getSubject() + " (" + signature.getSignature() + ")");
 		} else {
 			System.out.println("FAILED");
 		}
